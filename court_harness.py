@@ -1,0 +1,242 @@
+import argparse
+import base64
+import csv
+import json
+import os
+import random
+import re
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+import requests
+
+TTS_URL = "https://api.sarvam.ai/text-to-speech"
+STT_URL = "https://api.sarvam.ai/speech-to-text"
+CHAT_URL = "https://api.sarvam.ai/v1/chat/completions"
+LANGS = {"en-IN": "Indian English", "hi-IN": "Hindi mixed with English", "ta-IN": "Tamil mixed with English",
+         "te-IN": "Telugu mixed with English", "kn-IN": "Kannada mixed with English"}
+
+
+@dataclass
+class CaseFile:
+    case_id: str
+    track_file: str
+    trap_type: str
+    language_code: str
+    text: str
+    expected_tokens: list[str]
+    speaker: str = "shubh_enhi_ads"  # Verify against your key's model catalog
+    model: str = "bulbul:v4-flash"
+
+
+CASE_FILES = [
+    CaseFile("RAIL-01", "railway_announcements", "train_pnr_platform", "en-IN",
+             "Attention passengers: Train 12623, PNR 4829103456, is now arriving on Platform 4.",
+             ["12623", "4829103456", "4"]),
+    CaseFile("RAIL-02", "railway_announcements", "coach_delay_time", "hi-IN",
+             "सूचना: गाड़ी संख्या 12951 कोच B4 में 25 मिनट की देरी है, नया समय 22:15।",
+             ["12951", "b4", "25", "22", "15"]),
+    CaseFile("BANK-01", "banking_alerts", "rupee_format_and_date", "en-IN",
+             "Alert: Debit of Rs 1,05,000 on 12/01 for EMI reference TXN8841.",
+             ["105000", "12", "01", "8841"]),
+    CaseFile("BANK-02", "banking_alerts", "code_mix_upi_limit", "ta-IN",
+             "உங்க UPI mandate Rs 4,250, 30/12 அன்று auto-debit ஆகும்.",
+             ["4250", "30", "12"]),
+]
+
+
+def normalize_for_diff(s: str) -> str:
+    s = s.lower()
+    s = re.sub(r"\d", lambda m: str(int(m.group())), s)  # native digits -> 0-9
+    s = re.sub(r"[₹,]", "", s)
+    s = re.sub(r"[/\-:]", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def has_token(token: str, text: str) -> bool:
+    """Match whole numbers only, so "4" is not found inside "14"."""
+    return re.search(rf"(?<!\d){re.escape(token)}(?!\d)", text) is not None
+
+
+def inr(n: int) -> str:
+    head, tail = str(n)[:-3], str(n)[-3:]
+    if not head:
+        return tail
+    return re.sub(r"(\d)(?=(\d\d)+$)", r"\1,", head) + "," + tail
+
+
+def slot_values(kind: str, rng: random.Random):
+    """Python, not the LLM, picks every value that will be checked."""
+    if kind == "railway":
+        v = {"train": str(rng.choice([12615, 12651, 15015, 16050])),
+             "pnr": str(rng.randrange(10**9, 10**10)),
+             "platform": str(rng.choice([4, 5, 14, 15]))}
+        return v, list(v.values())
+    amount = rng.choice([1050, 1500, 15050, 50015, 105000, 150000, 1500000])
+    day, month = rng.randrange(1, 29), rng.randrange(1, 13)
+    ref = str(rng.randrange(1000, 10000))
+    v = {"amount": inr(amount), "date": f"{day:02d}/{month:02d}", "ref": "TXN" + ref}
+    return v, [str(amount), f"{day:02d}", f"{month:02d}", ref]
+
+
+def check_template(template: str, slots) -> str:
+    """Return why a template is rejected, or an empty string if it is usable."""
+    if sorted(re.findall(r"\{[^{}]*\}", template)) != sorted("{%s}" % k for k in slots):
+        return "placeholders missing, repeated or unknown"
+    rest = re.sub(r"\{[^{}]*\}", "", template)
+    if "{" in rest or "}" in rest:
+        return "stray brace"
+    if re.search(r"\d", rest):
+        return "digits outside placeholders"
+    if len(template) > 300:
+        return "too long"
+    return ""
+
+
+def ask_sarvam_105b(api_key: str, kind: str, lang: str, slots) -> str:
+    names = " ".join("{%s}" % k for k in slots)
+    prompt = (f"Write one short {kind} alert in {LANGS[lang]} that is hard for a text-to-speech "
+              f"system to read aloud. Use each of these placeholders exactly once, unchanged: {names}. "
+              "Do not write any digits or number words yourself. Reply with the alert only.")
+    headers = {"api-subscription-key": api_key, "Content-Type": "application/json"}
+    payload = {"model": "sarvam-105b", "messages": [{"role": "user", "content": prompt}],
+               "reasoning_effort": None, "temperature": 0.8, "max_tokens": 300}
+    resp = requests.post(CHAT_URL, json=payload, headers=headers, timeout=60)
+    resp.raise_for_status()
+    content = resp.json()["choices"][0]["message"]["content"] or ""
+    return content.strip().strip('"')
+
+
+def generate_trap_cases(api_key: str, count: int, out_dir: Path, seed: int = 1):
+    rng = random.Random(seed)
+    cases, log = [], []
+    for i in range(count):
+        kind = ["railway", "banking"][i % 2]
+        lang = list(LANGS)[i % len(LANGS)]
+        values, expected = slot_values(kind, rng)
+        case_id = f"GEN-{seed}-{i + 1:02d}"
+        for attempt in range(1, 4):
+            template = ""
+            try:
+                template = ask_sarvam_105b(api_key, kind, lang, values)
+                reason = check_template(template, values)
+            except Exception as exc:
+                reason = f"API_ERROR: {exc}"
+            log.append({"case_id": case_id, "language_code": lang, "attempt": attempt,
+                        "template": template, "values": values, "passed": not reason, "reason": reason})
+            if not reason:
+                text = template
+                for key, value in values.items():
+                    text = text.replace("{%s}" % key, value)
+                track = "railway_announcements" if kind == "railway" else "banking_alerts"
+                cases.append(CaseFile(case_id, track, "generated_" + kind, lang, text, expected))
+                break
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "trap_templates.jsonl").write_text(
+        "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in log), encoding="utf-8")
+    print(f"Sarvam 105B: {len(cases)} of {count} trap cases passed validation")
+    return cases
+
+
+def synthesize_bulbul(api_key: str, case: CaseFile, out_wav: Path) -> tuple[float, str]:
+    headers = {"api-subscription-key": api_key, "Content-Type": "application/json"}
+    payload = {
+        "text": case.text,
+        "target_language_code": case.language_code,
+        "model": case.model,
+        "speaker": case.speaker,
+        "output_audio_codec": "wav",
+    }
+    t0 = time.perf_counter()
+    resp = requests.post(TTS_URL, json=payload, headers=headers, timeout=60)
+    total_ms = (time.perf_counter() - t0) * 1000.0
+    used_model = case.model
+
+    # Fall back if a preview model ID is rejected on this key
+    if resp.status_code == 400 and case.model != "bulbul:v4-flash":
+        payload.update(model="bulbul:v4-flash", speaker="shubh_enhi_ads")
+        t0 = time.perf_counter()
+        resp = requests.post(TTS_URL, json=payload, headers=headers, timeout=60)
+        total_ms = (time.perf_counter() - t0) * 1000.0
+        used_model = "fallback:bulbul:v4-flash"
+
+    resp.raise_for_status()
+    out_wav.write_bytes(base64.b64decode(resp.json()["audios"][0]))
+    return round(total_ms, 1), used_model
+
+
+def transcribe_saaras(api_key: str, wav_path: Path) -> tuple[str, float]:
+    headers = {"api-subscription-key": api_key}
+    files = {"file": (wav_path.name, wav_path.read_bytes(), "audio/wav")}
+    data = {"model": "saaras:v4", "mode": "transcribe"}
+    t0 = time.perf_counter()
+    resp = requests.post(STT_URL, headers=headers, files=files, data=data, timeout=60)
+    roundtrip_ms = (time.perf_counter() - t0) * 1000.0
+    resp.raise_for_status()
+    return resp.json().get("transcript", ""), round(roundtrip_ms, 1)
+
+
+def run_court(out_dir: Path = Path("runs/day1"), generate: int = 0, seed: int = 1) -> None:
+    api_key = os.environ.get("SARVAM_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("Set SARVAM_API_KEY in environment or Colab Secrets.")
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rows = []
+    cases = list(CASE_FILES)
+    if generate > 0:
+        cases += generate_trap_cases(api_key, generate, out_dir, seed)
+
+    for case in cases:
+        wav_path = out_dir / f"{case.case_id}.wav"
+        try:
+            gen_ms, used_model = synthesize_bulbul(api_key, case, wav_path)
+            transcript, stt_ms = transcribe_saaras(api_key, wav_path)
+            heard = normalize_for_diff(transcript)
+            missing = [t for t in case.expected_tokens if not has_token(t, heard)]
+            status = "SUSPECT" if missing else "MATCH_CANDIDATE"
+            err = ""
+        except Exception as exc:
+            gen_ms, stt_ms, used_model, transcript = 0.0, 0.0, case.model, ""
+            missing, status, err = case.expected_tokens, "API_ERROR", str(exc)
+
+        rows.append({
+            "case_id": case.case_id,
+            "track_file": case.track_file,
+            "trap_type": case.trap_type,
+            "language_code": case.language_code,
+            "model_used": used_model,
+            "total_generation_ms": gen_ms,
+            "stt_roundtrip_ms": stt_ms,
+            "status": status,
+            "missing_tokens": ";".join(missing),
+            "transcript": transcript,
+            "human_verdict": "PENDING_EAR_CHECK",
+            "notes": err,
+        })
+
+    csv_path = out_dir / "chitragupta_ledger.csv"
+    with csv_path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(rows)
+
+    md_path = out_dir / "chitragupta_report.md"
+    lines = ["# Chitragupta's Ledger: Tenali Raman's Court", ""]
+    for r in rows:
+        lines.append(
+            f"- **{r['case_id']}** ({r['track_file']} / {r['language_code']}): `{r['status']}` | "
+            f"TTS total_generation_ms={r['total_generation_ms']} | STT roundtrip_ms={r['stt_roundtrip_ms']} | "
+            f"missing=`{r['missing_tokens']}` | verdict=`{r['human_verdict']}`"
+        )
+    md_path.write_text("\n".join(lines), encoding="utf-8")
+    print(f"Wrote {csv_path} and {md_path}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--generate", type=int, default=0, help="extra trap cases from Sarvam 105B")
+    parser.add_argument("--seed", type=int, default=1, help="seed for the generated values")
+    args, _ = parser.parse_known_args()
+    run_court(generate=args.generate, seed=args.seed)

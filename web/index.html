@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tenali Raman’s Court</title>
+<style>
+:root{--paper:#fffbef;--card:#fffdf7;--line:#e2d3a8;--ink:#1f1b12;--mute:#6b6250;--amber:#a86a06;--soft:#fdebbd;--blue:#3565b0;--ok:#26724a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:15px/1.45 system-ui,sans-serif;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E");min-height:100vh}
+main{max-width:460px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px 100px}
+h1,h2,.name{font-family:"Iowan Old Style",Palatino,Georgia,serif}h1{font-size:30px;margin:6px 0 2px}h2{font-size:16px;margin:16px 0 4px}p{margin:0;color:var(--mute)}
+.note{font-size:13px;border:1px dashed var(--amber);border-radius:8px;padding:6px 10px;color:var(--amber);margin:10px 0 14px}
+.card,.bot{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}button:disabled{opacity:.5;cursor:not-allowed}
+.bot{display:flex;gap:14px;align-items:center;width:100%;text-align:left}.bot svg{width:52px;flex:none}.name{font-size:17px;font-weight:700;display:block}.bot small{color:var(--mute);font-size:14px}
+.drawer{border-color:var(--amber);background:#fff6da}.drawer button{display:block;width:100%;text-align:left;margin-top:6px}
+code,.mono{font:12px ui-monospace,Menlo,Consolas,monospace}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.row>*{flex:1}
+[aria-pressed=true]{background:var(--soft);border-color:var(--amber);font-weight:600}
+#tabs button{white-space:nowrap;padding:8px 2px;font:13px ui-monospace,Menlo,monospace}
+.diff{display:grid;grid-template-columns:1fr 1fr;gap:8px}.diff .card{overflow-wrap:anywhere;margin:0}
+mark{background:#ffd36b;border-radius:3px;padding:0 2px}
+.flag{background:var(--soft);border-color:var(--amber);margin-top:8px}
+.primary{width:100%;background:var(--blue);border-color:var(--blue);color:#fff;padding:11px}
+.tag{font:600 12px ui-monospace,monospace;border:1px solid;border-radius:5px;padding:1px 6px;margin-left:8px}
+.SUSPECT{color:var(--amber);background:var(--soft)}.PASS,.MATCH{color:var(--ok)}.BUG{color:#a12d1d}
+nav{position:fixed;bottom:0;left:0;right:0;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line)}
+nav div{display:flex;max-width:428px;margin:auto;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+nav button{flex:1;border:0;border-radius:0}nav [aria-pressed=true]{background:var(--blue);color:#fff}
+</style></head><body><main>
+<div class="note">Sample data. Nothing is sent to Sarvam until a server route is connected.</div>
+<section id="Court"><h1>Court</h1><p style="margin-bottom:12px">Who does what when an alert goes on trial.</p><div id="bots"></div></section>
+<section id="Trial" hidden><h1>Trial</h1>
+<div class="row" id="tabs"></div><p id="flavor"></p>
+<h2>Voice note</h2><div class="card"><div id="prompt"></div><div class="row"><button disabled>Mic</button><button disabled>WAV</button></div><p class="mono">Sample only — no API calls</p></div>
+<div class="diff"><div><h2>Sent to Bulbul</h2><div class="card" id="sent"></div></div><div><h2>Heard by Saaras</h2><div class="card" id="heard"></div></div></div>
+<div class="card flag" id="flag" role="status"></div>
+<p class="mono" id="ms"></p>
+<div class="row"><button class="primary" id="run">Run trial</button></div>
+<div class="row" id="judge"><button data-v="SOUNDED_RIGHT">Sounded right</button><button data-v="CONFIRMED_BUG">Confirmed bug</button></div></section>
+<section id="Ledger" hidden><h1>Ledger</h1><p style="margin-bottom:12px">Chitragupta’s audit log. Sample rows.</p><div id="log"></div>
+<div class="row"><button id="csv">Download CSV</button><button id="md">Download MD</button></div></section>
+</main><nav aria-label="Screens"><div id="nav"></div></nav>
+<script>
+const $=id=>document.getElementById(id);
+// Text matches CASE_FILES in court_harness.py. heard, gen and rt are made-up sample values.
+const C={
+"RAIL-01":{f:"Royal messenger",t:"Attention passengers: Train 12623, PNR 4829103456, is now arriving on Platform 4.",track:"railway_announcements",trap:"train_pnr_platform",lang:"en-IN",gen:980,rt:1650},
+"RAIL-02":{f:"Delayed caravan",t:"सूचना: गाड़ी संख्या 12951 कोच B4 में 25 मिनट की देरी है, नया समय 22:15।",track:"railway_announcements",trap:"coach_delay_time",lang:"hi-IN",gen:1110,rt:1870},
+"BANK-01":{f:"Treasury debit",t:"Alert: Debit of Rs 1,05,000 on 12/01 for EMI reference TXN8841.",bad:["1,05,000","1,50,000"],miss:"105000",track:"banking_alerts",trap:"rupee_format_and_date",lang:"en-IN",gen:1240,rt:2180},
+"BANK-02":{f:"Merchant’s mandate",t:"உங்க UPI mandate Rs 4,250, 30/12 அன்று auto-debit ஆகும்.",track:"banking_alerts",trap:"code_mix_upi_limit",lang:"ta-IN",gen:1050,rt:1790}};
+const V={"BANK-01":"PENDING_EAR_CHECK","RAIL-01":"SOUNDED_RIGHT","RAIL-02":"SOUNDED_RIGHT"};
+const heardOf=c=>c.bad?c.t.replace(...c.bad):c.t;
+const status=c=>c.bad?"SUSPECT":"MATCH_CANDIDATE";
+let cur="BANK-01",open=false,ran=true;
+const bot=(cap,fill,shape)=>`<svg viewBox="0 0 64 72" aria-hidden="true"><path d="${shape}" fill="${fill}" stroke="#4a3a1c" stroke-width="1.2" stroke-linejoin="round"/>${cap}<g fill="#fff"><ellipse cx="24" cy="43" rx="6" ry="7"/><ellipse cx="40" cy="43" rx="6" ry="7"/></g><g class="pupils" fill="#1f1b12"><circle cx="24" cy="43" r="3"/><circle cx="40" cy="43" r="3"/></g><path d="M26 56q6 4 12 0" stroke="#1f1b12" stroke-width="1.5" fill="none"/></svg>`;
+const B=[
+["Tenali","Speaker. Reads the alert with Bulbul.",bot('<path d="M14 29Q14 8 32 11Q52 8 50 29Q32 21 14 29Z" fill="#c4452d"/><path d="M19 18q13-7 27 4" stroke="#f3c64e" stroke-width="3" fill="none"/>',"#f4a345","M32 20L58 33V57L32 69 6 57V33Z")],
+["Shravan","Listener. Writes it back with Saaras.",bot('<path d="M18 28L22 12H42L46 28Z" fill="#2f7a55"/><path d="M19 23h26" stroke="#f3c64e" stroke-width="3"/>',"#b5d96a","M12 27H52Q61 68 32 68T12 27Z")],
+["Chitragupta","Ledger. Tap for case files.",bot('<path d="M16 28Q18 14 32 12Q46 14 48 28Z" fill="#5b3f99"/><path d="M32 3l5 9H27Z" fill="#f3c64e"/>',"#b69be0","M14 28q18-9 36 0q14 8 6 18q10 14-9 18q-15 10-30 0Q-2 60 8 46Q0 34 14 28Z")],
+["Raya","Judge. That’s you: decide by ear.",bot('<path d="M14 28L12 9l11 8 9-13 9 13 11-8-2 19Z" fill="#d9a521"/><circle cx="32" cy="21" r="3" fill="#c4452d"/>',"#6f9bdc","M32 22C52 22 60 36 58 50S46 69 32 69 8 64 6 50 12 22 32 22Z")]];
+$("bots").innerHTML=B.map(([n,d,s])=>{const k=n=="Chitragupta";return `<${k?'button id="chitra" aria-expanded="false" aria-controls="files"':"div"} class="bot">${s}<span><span class="name">${n}</span><small>${d}</small></span></${k?"button":"div"}>`+(k?`<div class="card drawer" id="files" hidden><b>Case files</b>${Object.entries(C).map(([id,c])=>`<button data-case="${id}"><code>${id}</code> ${c.f}</button>`).join("")}</div>`:"")}).join("");
+const press=(box,fn)=>box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",fn(b)));
+function show(s){["Court","Trial","Ledger"].forEach(i=>$(i).hidden=i!=s);press($("nav"),b=>b.textContent==s);scrollTo(0,0)}
+function trial(){const c=C[cur];press($("tabs"),b=>b.textContent==cur);
+$("flavor").textContent=c.f+" · "+c.lang;$("prompt").textContent=$("sent").textContent=c.t;
+$("heard").innerHTML=!ran?"Not run yet.":c.bad?c.t.replace(c.bad[0],"<mark>"+c.bad[1]+"</mark>"):c.t;
+$("flag").hidden=!ran;$("flag").innerHTML=c.bad?`<b>SUSPECT</b> Heard ${c.bad[1]}, sent ${c.bad[0]}. Check by ear.`:"<b>Text matches.</b> Still check by ear.";
+$("ms").textContent=ran?`total_generation_ms: ${c.gen} | roundtrip_ms: ${c.rt} (sample)`:"";
+press($("judge"),b=>ran&&V[cur]==b.dataset.v);$("judge").querySelectorAll("button").forEach(b=>b.disabled=!ran)}
+function ledger(){$("log").innerHTML=Object.keys(V).map(id=>{const v=V[id],s=v=="CONFIRMED_BUG"?"BUG":C[id].bad?"SUSPECT":v=="SOUNDED_RIGHT"?"PASS":"MATCH";
+return `<div class="card"><code><b>${id}</b></code><span class="tag ${s}">${s}</span><p>${C[id].f}. Ear check: ${v=="PENDING_EAR_CHECK"?"Pending":v=="SOUNDED_RIGHT"?"Sounded right":"Confirmed bug"}</p><div class="row" data-id="${id}"><button data-v="SOUNDED_RIGHT" aria-pressed="${v=="SOUNDED_RIGHT"}">Right</button><button data-v="CONFIRMED_BUG" aria-pressed="${v=="CONFIRMED_BUG"}">Bug</button><button data-case="${id}">Open</button></div></div>`}).join("")}
+function pick(id){cur=id;ran=id in V;trial();show("Trial")}
+function verdict(id,v,toggle){V[id]=toggle&&V[id]==v?"PENDING_EAR_CHECK":v;trial();ledger()}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+if(b.id=="chitra"){open=!open;$("files").hidden=!open;b.setAttribute("aria-expanded",open)}
+else if(b.dataset.case)pick(b.dataset.case);
+else if(b.dataset.v){const row=b.closest("[data-id]");verdict(row?row.dataset.id:cur,b.dataset.v,!!row)}});
+for(const [box,list,fn] of [["tabs",Object.keys(C),pick],["nav",["Court","Trial","Ledger"],show]])list.forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>fn(t);$(box).append(b)});
+$("run").onclick=()=>{ran=true;V[cur]="PENDING_EAR_CHECK";trial();ledger()};
+function rows(){return Object.keys(V).map(id=>{const c=C[id];return{case_id:id,track_file:c.track,trap_type:c.trap,language_code:c.lang,model_used:"SAMPLE",total_generation_ms:c.gen,stt_roundtrip_ms:c.rt,status:status(c),missing_tokens:c.miss||"",transcript:heardOf(c),human_verdict:V[id],notes:"SAMPLE DATA, no API call"}})}
+function save(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$("csv").onclick=()=>{const r=rows();save("sample_chitragupta_ledger.csv",[Object.keys(r[0]),...r.map(Object.values)].map(x=>x.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n"),"text/csv")};
+$("md").onclick=()=>save("sample_chitragupta_report.md",["# Chitragupta's Ledger: SAMPLE DATA (no API calls)","",...rows().map(r=>`- **${r.case_id}** (${r.track_file} / ${r.language_code}): \`${r.status}\` | total_generation_ms=${r.total_generation_ms} | roundtrip_ms=${r.stt_roundtrip_ms} | missing=\`${r.missing_tokens}\` | verdict=\`${r.human_verdict}\``)].join("\n"),"text/markdown");
+addEventListener("pointermove",look);addEventListener("pointerdown",look);
+function look(e){document.querySelectorAll(".pupils").forEach(g=>{const r=g.ownerSVGElement.getBoundingClientRect();if(!r.width)return;const x=e.clientX-r.x-r.width/2,y=e.clientY-r.y-r.height*.6,l=Math.hypot(x,y)||1,k=Math.min(2.8,l/25);g.setAttribute("transform",`translate(${x/l*k} ${y/l*k})`)})}
+trial();ledger();show("Court");
+</script></body></html>
