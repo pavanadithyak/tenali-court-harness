@@ -175,29 +175,21 @@ def generate_trap_cases(api_key: str, count: int, out_dir: Path, seed: int = 1):
 
 def synthesize_bulbul(api_key: str, case: CaseFile, out_wav: Path) -> tuple[float, str]:
     headers = {"api-subscription-key": api_key, "Content-Type": "application/json"}
+    # No silent fallback: a rejected model or voice must show up as API_ERROR
+    model = os.environ.get("SARVAM_TTS_MODEL") or case.model
     payload = {
         "text": case.text,
         "target_language_code": case.language_code,
-        "model": case.model,
-        "speaker": case.speaker,
+        "model": model,
+        "speaker": os.environ.get("SARVAM_TTS_SPEAKER") or case.speaker,
         "output_audio_codec": "wav",
     }
     t0 = time.perf_counter()
-    resp = requests.post(TTS_URL, json=payload, headers=headers, timeout=60)
+    resp = requests.post(TTS_URL, json=payload, headers=headers, timeout=90)
     total_ms = (time.perf_counter() - t0) * 1000.0
-    used_model = case.model
-
-    # Fall back if a preview model ID is rejected on this key
-    if resp.status_code == 400 and case.model != "bulbul:v4-flash":
-        payload.update(model="bulbul:v4-flash", speaker="shubh_enhi_ads")
-        t0 = time.perf_counter()
-        resp = requests.post(TTS_URL, json=payload, headers=headers, timeout=60)
-        total_ms = (time.perf_counter() - t0) * 1000.0
-        used_model = "fallback:bulbul:v4-flash"
-
     resp.raise_for_status()
     out_wav.write_bytes(base64.b64decode(resp.json()["audios"][0]))
-    return round(total_ms, 1), used_model
+    return round(total_ms, 1), model
 
 
 def transcribe_saaras(api_key: str, wav_path: Path) -> tuple[str, float]:
