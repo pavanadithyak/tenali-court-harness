@@ -46,12 +46,46 @@ CASE_FILES = [
 ]
 
 
+UNITS = ("zero one two three four five six seven eight nine ten eleven twelve thirteen "
+         "fourteen fifteen sixteen seventeen eighteen nineteen").split()
+WORDS = {w: i for i, w in enumerate(UNITS)}
+WORDS.update({w: (i + 2) * 10 for i, w in enumerate(
+    "twenty thirty forty fifty sixty seventy eighty ninety".split())})
+SCALES = {"thousand": 1000, "lakh": 100000, "crore": 10000000}
+NUMBER_WORD = "|".join(sorted([*WORDS, *SCALES, "hundred"], key=len, reverse=True))
+HINDI_LETTERS = {"ए": "a", "बी": "b", "सी": "c", "डी": "d", "एस": "s"}
+
+
+def words_to_digits(match: re.Match) -> str:
+    words = match.group().split()
+    if all(WORDS.get(w, 10) < 10 for w in words):  # read digit by digit: "zero one" -> 01
+        return "".join(str(WORDS[w]) for w in words)
+    numbers, total, current = [], 0, 0
+    for w in words:
+        if w in WORDS:
+            tail = current % 100
+            if tail and not (tail >= 20 and tail % 10 == 0 and 0 < WORDS[w] < 10):
+                numbers.append(total + current)  # "twenty two fifteen" is two numbers
+                total = current = 0
+            current += WORDS[w]
+        elif w == "hundred":
+            current = (current or 1) * 100
+        else:
+            total += (current or 1) * SCALES[w]
+            current = 0
+    numbers.append(total + current)
+    return " ".join(map(str, numbers))
+
+
 def normalize_for_diff(s: str) -> str:
     s = s.lower()
     s = re.sub(r"\d", lambda m: str(int(m.group())), s)  # native digits -> 0-9
     s = re.sub(r"[₹,]", "", s)
     s = re.sub(r"[/\-:]", " ", s)
-    return re.sub(r"\s+", " ", s).strip()
+    s = re.sub(r"\s+", " ", s).strip()
+    s = re.sub(rf"\b(?:{NUMBER_WORD})(?: (?:{NUMBER_WORD}))*\b", words_to_digits, s)
+    letters = "|".join(HINDI_LETTERS)  # "बी 4" is coach B4
+    return re.sub(rf"(?<!\S)({letters}) ?(?=\d)", lambda m: HINDI_LETTERS[m.group(1)], s)
 
 
 def has_token(token: str, text: str) -> bool:
@@ -200,6 +234,9 @@ def run_court(out_dir: Path = Path("runs/day1"), generate: int = 0, seed: int = 
         except Exception as exc:
             gen_ms, stt_ms, used_model, transcript = 0.0, 0.0, case.model, ""
             missing, status, err = case.expected_tokens, "API_ERROR", str(exc)
+            body = getattr(getattr(exc, "response", None), "text", "")
+            if body:
+                err += " | " + body[:300]
 
         rows.append({
             "case_id": case.case_id,
