@@ -2,6 +2,10 @@
 
 *The kingdom has gone digital. The mistakes came with it.*
 
+**Live demo: https://pavanadithyak.github.io/tenali-court-harness/** (replays recorded trials; no API key needed)
+
+![The court app: Raya at the bench, Tenali at the podium, and the case player below](docs/court-app.png)
+
 ## The story
 Raya no longer rules from a throne. He has a phone, and it talks to him: his train is late, his EMI is due, his UPI mandate runs tonight.
 
@@ -35,13 +39,17 @@ These come from real runs, and each was checked by ear.
 
 ---
 
+**The Night That Went Missing Again.** In the Bengali and Gujarati clips tested, `21:15` and `20:45` were also spoken as 12-hour times with no word for night. *Accused: the speaker.*
+
 ## How it works
 A voice test harness for Indian-language alerts. The TTS model speaks a line, Saaras transcribes it, and numbers, dates and IDs that don’t match are marked `SUSPECT` for a human to check by ear. Built for the Sarvam Year-End Hackathon.
 
 ## Case files
 - **RAIL-01, RAIL-02:** railway announcements (baseline)
 - **BANK-01, BANK-02:** banking alerts (baseline)
-- **GEN-…:** traps written by Sarvam 105B in English, and Hindi, Tamil, Telugu and Kannada code-mix
+- **GEN-…:** traps written by Sarvam 105B: railway, banking, UPI, pharmacy and delivery alerts
+
+The runs in [`runs/`](runs) have transcripts in English and 10 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia.
 
 The four baseline cases stay fixed, for regression. For generated traps, Sarvam 105B writes sentences with placeholders and Python fills in the numbers, so the model cannot change the right answer.
 
@@ -52,12 +60,16 @@ The four baseline cases stay fixed, for regression. For generated traps, Sarvam 
 | RAIL-02 | `22:15` spoken as “das bajkar pandrah”, with no “raat”, on both TTS models tested | Yes | Speaker |
 | BANK-01 | “Alert” transcribed as “Allowed” (seen once) | Yes | Listener |
 | GEN-1-01 | “12651 to which” transcribed as “126512 which” (seen once) | Yes | Listener |
+| GEN-3-02 (Marathi) | An extra “22” spoken inside the date 19/02 | Yes | Speaker |
+| GEN-3-03 (Bengali) | `21:15` spoken as 9:15, with no word for night | Yes | Speaker |
+| GEN-3-04 (Gujarati) | `20:45` spoken as 8:45, with no word for night | Yes | Speaker |
+| GEN-3-06 (Odia) | A spoken “ra” written as 9, merging the train number and PNR | Yes | Listener |
+
+These are small samples: they describe only the clips tested. Marathi and Bengali were judged by listening for specific number words, as the judge does not speak them.
 
 Evidence is in [`runs/`](runs).
 
 ## The court in session
-
-![Court, Trial and Ledger screens of the web mockup, showing sample data](docs/wireflow.png)
 
 ![The court: Tenali speaks, Shravan listens, Chitragupta records, Raya judges](docs/court.svg)
 
@@ -80,18 +92,24 @@ In Colab, add the key under Secrets, load it into `os.environ`, then call `run_c
 
 Results land in `runs/day1/` by default, so copy old results elsewhere before a new run. Each run writes a ledger, a report and the audio. Generated runs also log every template in `trap_templates.jsonl`.
 
-`web/index.html` is a mockup of the court with sample data. It does not call Sarvam.
+The Day 3 run used `run_court(out_dir=Path("runs/day3"), generate=6, seed=3, langs=["ml-IN", "mr-IN", "bn-IN", "gu-IN", "pa-IN", "od-IN"])`.
+
+### The web app
+`web/` replays recorded trials and does not call Sarvam. Play a clip, type what you heard, reveal the text and give your verdict. Verdicts stay in your browser.
+
+```bash
+python web/build_data.py runs/day3   # needs the run's WAV files
+python -m http.server 8000 --directory web
+```
 
 ## Limits of the court
 - The check covers expected numbers and codes only. “Allowed” passed it; an ear and a reader caught it.
 - A generated template could spell a number as a word, so read the templates.
 - Not every clip has been ear-checked. Unchecked rows say `PENDING_EAR_CHECK`.
 
-## Coming to court
-- [ ] **UPI and OTP alerts:** PINs, transaction references, expiry times
-- [ ] **Hospital and pharmacy alerts:** dosages, appointment slots, decimals
-- [ ] **Delivery alerts:** order IDs, COD amounts, addresses, PIN codes
-- [ ] **More languages:** Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia
-- [ ] **Raya shuts his eyes:** type what you heard before seeing the text
-- [ ] **Court drama:** Tenali smirks at a suspect, turbans fly on a confirmed bug
-- [ ] **Installable web app (PWA):** replay recorded trials and give your verdict, no API key needed
+## Done so far
+- [x] UPI, pharmacy and delivery alerts
+- [x] Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia
+- [x] Raya shuts his eyes: type what you heard before seeing the text
+- [x] Court drama: Tenali tilts at a suspect, his turban flies on a confirmed bug
+- [x] Web app with a manifest and offline cache (phone install and offline use not yet tested)
