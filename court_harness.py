@@ -15,7 +15,21 @@ TTS_URL = "https://api.sarvam.ai/text-to-speech"
 STT_URL = "https://api.sarvam.ai/speech-to-text"
 CHAT_URL = "https://api.sarvam.ai/v1/chat/completions"
 LANGS = {"en-IN": "Indian English", "hi-IN": "Hindi mixed with English", "ta-IN": "Tamil mixed with English",
-         "te-IN": "Telugu mixed with English", "kn-IN": "Kannada mixed with English"}
+         "te-IN": "Telugu mixed with English", "kn-IN": "Kannada mixed with English",
+         "ml-IN": "Malayalam mixed with English", "mr-IN": "Marathi mixed with English",
+         "bn-IN": "Bengali mixed with English", "gu-IN": "Gujarati mixed with English",
+         "pa-IN": "Punjabi mixed with English", "od-IN": "Odia mixed with English"}
+DEFAULT_LANGS = ["en-IN", "hi-IN", "ta-IN", "te-IN", "kn-IN"]
+# kind: (track_file, description and placeholder hints for the prompt)
+KINDS = {
+    "railway": ("railway_announcements", "railway"),
+    "banking": ("banking_alerts", "banking"),
+    "upi": ("upi_otp_alerts", "UPI payment OTP ({otp} is the OTP, {time} is when it expires)"),
+    "pharmacy": ("pharmacy_alerts", "hospital or pharmacy ({dose} is a dose, write mg after it; "
+                                    "{date} and {time} are the appointment)"),
+    "delivery": ("delivery_alerts", "parcel delivery ({order} is the order ID, {amount} is cash to pay, "
+                                    "{pin} is the area PIN code)"),
+}
 
 
 @dataclass
@@ -84,13 +98,14 @@ def normalize_for_diff(s: str) -> str:
     s = re.sub(r"[/\-:]", " ", s)
     s = re.sub(r"\s+", " ", s).strip()
     s = re.sub(rf"\b(?:{NUMBER_WORD})(?: (?:{NUMBER_WORD}))*\b", words_to_digits, s)
+    s = re.sub(r"(\d) point (\d)", r"\1.\2", s)  # "two point five" is 2.5
     letters = "|".join(HINDI_LETTERS)  # "बी 4" is coach B4
     return re.sub(rf"(?<!\S)({letters}) ?(?=\d)", lambda m: HINDI_LETTERS[m.group(1)], s)
 
 
 def has_token(token: str, text: str) -> bool:
     """Match whole numbers only, so "4" is not found inside "14"."""
-    return re.search(rf"(?<!\d){re.escape(token)}(?!\d)", text) is not None
+    return re.search(rf"(?<!\d)(?<!\d\.){re.escape(token)}(?!\.?\d)", text) is not None
 
 
 def inr(n: int) -> str:
@@ -107,6 +122,26 @@ def slot_values(kind: str, rng: random.Random):
              "pnr": str(rng.randrange(10**9, 10**10)),
              "platform": str(rng.choice([4, 5, 14, 15]))}
         return v, list(v.values())
+    if kind == "upi":
+        amount = rng.choice([1050, 4250, 15050, 50015])
+        otp = str(rng.randrange(100000, 1000000))
+        hour, minute = rng.randrange(13, 24), rng.choice([10, 15, 30, 45, 50])
+        v = {"otp": otp, "amount": inr(amount), "time": f"{hour}:{minute}"}
+        return v, [otp, str(amount), str(hour), str(minute)]
+    if kind == "pharmacy":
+        dose = rng.choice(["0.5", "2.5", "7.5", "12.5"])
+        day, month = rng.randrange(1, 29), rng.randrange(1, 13)
+        hour, minute = rng.randrange(13, 21), rng.choice([10, 15, 30, 45, 50])
+        v = {"dose": dose, "date": f"{day:02d}/{month:02d}", "time": f"{hour}:{minute}"}
+        return v, [dose, f"{day:02d}", f"{month:02d}", str(hour), str(minute)]
+    if kind == "delivery":
+        order = str(rng.randrange(10000, 100000))
+        amount = rng.choice([499, 1050, 1500, 15050])
+        pin = str(rng.randrange(600001, 600100))
+        v = {"order": "ORD" + order, "amount": inr(amount), "pin": pin}
+        return v, [order, str(amount), pin]
+    if kind != "banking":
+        raise ValueError(f"unknown kind: {kind}")
     amount = rng.choice([1050, 1500, 15050, 50015, 105000, 150000, 1500000])
     day, month = rng.randrange(1, 29), rng.randrange(1, 13)
     ref = str(rng.randrange(1000, 10000))
@@ -130,7 +165,7 @@ def check_template(template: str, slots) -> str:
 
 def ask_sarvam_105b(api_key: str, kind: str, lang: str, slots) -> str:
     names = " ".join("{%s}" % k for k in slots)
-    prompt = (f"Write one short {kind} alert in {LANGS[lang]} that is hard for a text-to-speech "
+    prompt = (f"Write one short {KINDS[kind][1].replace('{', '').replace('}', '')} alert in {LANGS[lang]} that is hard for a text-to-speech "
               f"system to read aloud. Use each of these placeholders exactly once, unchanged: {names}. "
               "Do not write any digits or number words yourself. Reply with the alert only.")
     headers = {"api-subscription-key": api_key, "Content-Type": "application/json"}
@@ -142,12 +177,16 @@ def ask_sarvam_105b(api_key: str, kind: str, lang: str, slots) -> str:
     return content.strip().strip('"')
 
 
-def generate_trap_cases(api_key: str, count: int, out_dir: Path, seed: int = 1):
+def generate_trap_cases(api_key: str, count: int, out_dir: Path, seed: int = 1, langs=None):
+    langs = list(langs or DEFAULT_LANGS)
+    unknown = [code for code in langs if code not in LANGS]
+    if unknown:
+        raise ValueError(f"unknown language codes: {unknown}")
     rng = random.Random(seed)
     cases, log = [], []
     for i in range(count):
-        kind = ["railway", "banking"][i % 2]
-        lang = list(LANGS)[i % len(LANGS)]
+        kind = list(KINDS)[i % len(KINDS)]
+        lang = langs[i % len(langs)]
         values, expected = slot_values(kind, rng)
         case_id = f"GEN-{seed}-{i + 1:02d}"
         for attempt in range(1, 4):
@@ -157,13 +196,13 @@ def generate_trap_cases(api_key: str, count: int, out_dir: Path, seed: int = 1):
                 reason = check_template(template, values)
             except Exception as exc:
                 reason = f"API_ERROR: {exc}"
-            log.append({"case_id": case_id, "language_code": lang, "attempt": attempt,
+            log.append({"case_id": case_id, "kind": kind, "language_code": lang, "langs_selected": langs, "attempt": attempt,
                         "template": template, "values": values, "passed": not reason, "reason": reason})
             if not reason:
                 text = template
                 for key, value in values.items():
                     text = text.replace("{%s}" % key, value)
-                track = "railway_announcements" if kind == "railway" else "banking_alerts"
+                track = KINDS[kind][0]
                 cases.append(CaseFile(case_id, track, "generated_" + kind, lang, text, expected))
                 break
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -203,7 +242,7 @@ def transcribe_saaras(api_key: str, wav_path: Path) -> tuple[str, float]:
     return resp.json().get("transcript", ""), round(roundtrip_ms, 1)
 
 
-def run_court(out_dir: Path = Path("runs/day1"), generate: int = 0, seed: int = 1) -> None:
+def run_court(out_dir: Path = Path("runs/day1"), generate: int = 0, seed: int = 1, langs=None) -> None:
     api_key = os.environ.get("SARVAM_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("Set SARVAM_API_KEY in environment or Colab Secrets.")
@@ -212,7 +251,7 @@ def run_court(out_dir: Path = Path("runs/day1"), generate: int = 0, seed: int = 
     rows = []
     cases = list(CASE_FILES)
     if generate > 0:
-        cases += generate_trap_cases(api_key, generate, out_dir, seed)
+        cases += generate_trap_cases(api_key, generate, out_dir, seed, langs)
 
     for case in cases:
         wav_path = out_dir / f"{case.case_id}.wav"
@@ -261,11 +300,15 @@ def run_court(out_dir: Path = Path("runs/day1"), generate: int = 0, seed: int = 
         )
     md_path.write_text("\n".join(lines), encoding="utf-8")
     print(f"Wrote {csv_path} and {md_path}")
+    heard_langs = sorted({r["language_code"] for r in rows
+                          if r["transcript"] and (out_dir / f"{r['case_id']}.wav").exists()})
+    print(f"Languages with audio and transcript ({len(heard_langs)}): {', '.join(heard_langs)}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--generate", type=int, default=0, help="extra trap cases from Sarvam 105B")
     parser.add_argument("--seed", type=int, default=1, help="seed for the generated values")
+    parser.add_argument("--langs", nargs="+", choices=list(LANGS), help="languages for --generate")
     args, _ = parser.parse_known_args()
-    run_court(generate=args.generate, seed=args.seed)
+    run_court(generate=args.generate, seed=args.seed, langs=args.langs)
