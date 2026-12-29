@@ -1,61 +1,992 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tenali Raman’s Court</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#fbf3da">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tenali Raman’s Court</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#fbf3da">
 <link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:#fbf3da;color:#2b2420;font:16px/1.55 "Noto Sans",sans-serif;padding:16px 16px 70px}
-main{max-width:760px;margin:auto}h1{font:400 clamp(30px,7vw,48px)/1.15 "Yatra One",serif;margin:8px 0;color:#8a2a22}
-
-nav{display:flex;gap:6px;overflow-x:auto;padding:4px}
-button,textarea{font:inherit;border-radius:8px;border:2px solid #2b2420;background:none;color:inherit;padding:8px 12px}
-button{cursor:pointer;flex-shrink:0;white-space:nowrap}button[aria-pressed=true]{background:#f2b42c;color:#2b2420;font-weight:700}
+body{margin:0;background:#fbf3da;color:#2b2420;font:16px/1.55 "Noto Sans","Noto Sans Devanagari","Noto Sans Bengali","Noto Sans Gujarati","Noto Sans Tamil",sans-serif;padding:16px 16px 70px}
+main{max-width:820px;margin:auto}
+h1{font:400 clamp(28px,7vw,46px)/1.15 "Yatra One",serif;margin:4px 0;color:#8a2a22}
+h2{font:400 22px "Yatra One",serif;margin:0 0 6px}
+h3{font-size:15px;margin:16px 0 4px;color:#8a2a22}
+h4{font-size:14px;margin:14px 0 4px;color:#8a2a22}
+p{margin:4px 0}
+button,select{font:inherit;border-radius:8px;border:2px solid #2b2420;background:none;color:inherit;padding:8px 12px}
+button{cursor:pointer}
+button[aria-pressed=true]{background:#f2b42c;color:#2b2420;font-weight:700}
+a{color:#8a2a22}
 :focus-visible{outline:3px solid #3b5bb5;outline-offset:2px}
-article{background:#fffdf6;color:#22202e;border-radius:4px 4px 24px 24px;padding:18px;margin-top:12px;border-top:8px double #b0342b;overflow-wrap:anywhere}
-article button,article textarea{color:#22202e;border-color:#1d2250}article button[aria-pressed=true]{color:#22202e}
-textarea{width:100%}audio{width:100%}h2{font:400 22px "Yatra One",serif;margin:0 0 8px}h3{font-size:14px;margin:14px 0 2px;color:#8a2a22}p{margin:4px 0}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-#dev{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);background:#ddd;border-radius:99px;padding:3px;display:flex}#dev a{color:#222;padding:4px 10px;border-radius:99px;text-decoration:none;font:13px system-ui;white-space:nowrap}#dev a.on{background:#fff}
-#bots{margin:14px 0}#bots svg{display:block;width:100%;height:auto;border-radius:20px}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;justify-content:space-between}
+.top-actions{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:6px}
+.pill{display:inline-block;border:2px solid #2b2420;border-radius:99px;padding:7px 12px;text-decoration:none;background:#fffdf6;font-size:14px}
+.banner{background:#fffdf6;border-top:8px double #b0342b;border-radius:4px 4px 18px 18px;padding:14px 16px;margin-top:12px}
+.banner ol{margin:6px 0 8px;padding-left:22px}
+.banner li{margin:2px 0}
+.note{font-size:14px;background:#fff3d1;border-left:5px solid #f2b42c;padding:6px 10px;border-radius:4px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:12px}
+.controls label{font-weight:700}
+.controls select{background:#fffdf6}
+.check{display:flex;gap:6px;align-items:center;font-weight:400!important;font-size:14px}
+.check input{width:18px;height:18px;accent-color:#8a2a22}
+#stageWrap{position:relative;margin-top:12px;background:#fffdf6;border:2px solid #2b2420;border-radius:18px;overflow:hidden;perspective:1100px}
+.stage-tilt{transform-style:preserve-3d;transition:transform .28s ease-out;will-change:transform}
+.stage-scene{transform-origin:50% 50%;transform:scale(1);transition:transform .95s cubic-bezier(.22,.75,.25,1),transform-origin .95s cubic-bezier(.22,.75,.25,1);will-change:transform}
+#stageWrap[data-cam=tenali] .stage-scene{transform:scale(1.4);transform-origin:50% 62%}
+#stageWrap[data-cam=listen] .stage-scene{transform:scale(1.14);transform-origin:43% 72%}
+#stageWrap[data-cam=raya] .stage-scene{transform:scale(1.4);transform-origin:50% 12%}
+.stage-ui{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:10px;pointer-events:none}
+.stage-ui>*{pointer-events:auto}
+#cutToggle{align-self:flex-end;font-size:13px;font-weight:700;padding:6px 12px;border-radius:99px;background:#fffdf6;box-shadow:0 2px 0 #2b2420}
+#cutToggle[aria-pressed=true]{background:#f2b42c}
+.stage-prompt{margin:0;background:#2b2420;color:#fff8e8;border-radius:99px;padding:6px 14px;font-size:14px;font-weight:700;text-align:center;max-width:92%;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}
+.stage-prompt.show{opacity:1;transform:none}
+#stageWrap svg{display:block;width:100%;height:auto}
+.lbl rect{fill:#fffdf6;stroke:#2b2420;stroke-width:2}
+.lbl text{font-family:"Noto Sans","Noto Sans Devanagari","Noto Sans Bengali","Noto Sans Gujarati","Noto Sans Tamil",sans-serif}
+.lbl .nm{font-weight:700;font-size:19px;fill:#2b2420}
+.lbl .rl{font-size:13px;fill:#5a4a3f}
 .bot,.turban,.eyes{transform-box:fill-box;transform-origin:center;transition:transform .5s}
-.talking .tenali{animation:talk .5s ease-in-out infinite alternate}.waves{opacity:.15}.talking .waves{animation:hear .7s ease-in-out infinite alternate}
-.smirk .tenali{transform:rotate(-7deg)}.fly .tenali .turban{transform:translate(46px,-58px) rotate(35deg)}
-.judged .raya{animation:hop .5s}.judged .chitra{animation:hop .5s .2s}
-@keyframes talk{to{transform:translateY(-9px) rotate(2deg)}}@keyframes hear{to{opacity:.8}}@keyframes hop{50%{transform:translateY(-16px)}}
-@media(prefers-reduced-motion:reduce){.bot,.turban,.eyes{animation:none!important;transition:none}.talking .waves{animation:none;opacity:.8}}
+.bot .eyes{transition:none}
+.tenali .mouth{transform-box:fill-box;transform-origin:50% 32%;transition:transform .07s linear}
+#stageWrap[data-mouth=closed] .tenali .mouth{transform:scaleY(.2)}
+#stageWrap[data-mouth=small] .tenali .mouth{transform:scaleY(.55)}
+#stageWrap[data-mouth=wide] .tenali .mouth{transform:scaleY(1.08) scaleX(1.05)}
+#stageWrap[data-mouth=smirk] .tenali .mouth{transform:translateY(-1px) scaleY(.32) scaleX(1.2)}
+#stageWrap[data-on="0"] *{animation-play-state:paused!important}
+.lbl{transform:translate(calc(var(--tx,0)*1px),calc(var(--ty,0)*1px));transition:transform .25s ease-out}
+.waves{opacity:.15}
+#stageWrap[data-mode=playing] .tenali{animation:talk .5s ease-in-out infinite alternate}
+#stageWrap[data-mode=playing] .waves{animation:hear .7s ease-in-out infinite alternate}
+.smirk .tenali,#stageWrap[data-mode=reveal] .tenali{transform:rotate(-7deg)}
+.fly .tenali .turban,#stageWrap[data-mode=ruled] .tenali .turban{transform:translate(46px,-58px) rotate(35deg)}
+.judged .raya,#stageWrap[data-mode=ruled] .raya{animation:hop .5s}
+.judged .chitra,#stageWrap[data-mode=ruled] .chitra{animation:hop .5s .2s}
+@keyframes talk{to{transform:translateY(-9px) rotate(2deg)}}
+@keyframes hear{to{opacity:.8}}
+@keyframes hop{50%{transform:translateY(-16px)}}
+@media(prefers-reduced-motion:reduce){.bot,.turban,.eyes{animation:none!important;transition:none}.waves{animation:none;opacity:.8}.stage-scene,.stage-tilt,.lbl{transition:none!important}.stage-tilt{transform:none!important}}
+#tally{font-size:14px;margin:10px 2px 0}
+.sec{margin-top:18px}
+.sec-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sec-head h2{margin:0}
+.count{font:700 13px "Noto Sans",sans-serif;background:#2b2420;color:#fff8e8;border-radius:99px;padding:1px 9px;vertical-align:middle}
+.badge{font:700 11px "Noto Sans",sans-serif;letter-spacing:.03em;border-radius:99px;padding:2px 8px;border:2px solid #2b2420;white-space:nowrap}
+.badge.kept{background:#d9f2e6;border-color:#2f8f74}
+.badge.suspect{background:#ffe0d6;border-color:#b0342b}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.trial-chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:6px 10px;background:#fffdf6;white-space:normal;text-align:left}
+.trial-chip small{opacity:.75}
+.trial-card{background:#fffdf6;border-radius:4px 4px 24px 24px;border-top:8px double #b0342b;padding:16px;margin-top:10px;overflow-wrap:anywhere}
+.trial-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.trial-head h3{margin:0;font-size:18px}
+.hint{font-size:14px;opacity:.85}
+.playbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.playbar .np{font-size:13px;opacity:.8}
+.steps{list-style:none;padding:0;margin:6px 0}
+.step{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:10px;border:2px solid transparent}
+.step.active{background:#ffe9a8;border-color:#b0342b;font-weight:700}
+.step-play{padding:4px 12px;border-radius:99px}
+.step-state{font-size:12px;margin-left:auto;opacity:.7}
+.fail{font-size:13px;color:#8a2a22}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ledger{background:#f4f1ff;border-left:6px solid #8c63c4;border-radius:4px;padding:8px 12px;margin-top:10px}
+.prism{background:#e6f7f4;border-left:6px solid #35a99a;border-radius:4px;padding:8px 12px;margin-top:10px}
+.empty{background:#fffdf6;border:2px dashed #2b2420;border-radius:12px;padding:14px;margin-top:14px}
+#status{font-size:13px;margin:6px 2px;min-height:1em}
 </style>
-<main><h1>Tenali Raman’s Court</h1><p>A machine read an alert aloud. Did it say the right thing? Listen, then judge.</p>
-<div id="bots"><svg xmlns="http://www.w3.org/2000/svg" viewBox="40 75 920 840" width="100%" role="img" aria-label="Courtroom: Raya presides, Chitragupta files a case, Tenali argues, Shravan listens">
+</head>
+<body>
+<main>
+<header class="top">
+  <div>
+    <h1 data-i18n="title">Tenali Raman’s Court</h1>
+    <p data-i18n="sub">A machine read an alert aloud. Did it say the right thing? Listen, then judge.</p>
+  </div>
+  <div class="top-actions">
+    <a class="pill" href="trials.html" data-i18n="rawLink">Raw Ledger (trials.html)</a>
+    <button type="button" id="exportBtn" data-i18n="export">Download Rulings JSON</button>
+  </div>
+</header>
+
+<section class="banner" aria-labelledby="howTitle">
+  <h2 id="howTitle" data-i18n="howTitle">How to Play</h2>
+  <ol>
+    <li data-i18n="s1"></li>
+    <li data-i18n="s2"></li>
+    <li data-i18n="s3"></li>
+    <li data-i18n="s4"></li>
+    <li data-i18n="s5"></li>
+  </ol>
+  <p class="note" data-i18n="note"></p>
+</section>
+
+<section class="controls" aria-label="Language">
+  <label for="langSel" data-i18n="langLabel">Language</label>
+  <select id="langSel">
+    <option value="all">All Languages</option>
+    <option value="en-IN">English (en-IN)</option>
+    <option value="hi-IN">हिन्दी (hi-IN)</option>
+    <option value="bn-IN">বাংলা (bn-IN)</option>
+    <option value="gu-IN">ગુજરાતી (gu-IN)</option>
+    <option value="ta-IN">தமிழ் (ta-IN)</option>
+  </select>
+  <label class="check"><input type="checkbox" id="crossOath" checked> <span data-i18n="crossOath"></span></label>
+</section>
+
+<div id="stageWrap" data-mode="idle" data-cam="wide" data-mouth="closed" data-on="1">
+  <div id="stageTilt" class="stage-tilt">
+    <div id="stageScene" class="stage-scene">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="40 75 920 840" width="100%" role="img" aria-label="Darbar courtroom: Raya (YOU) presides on the throne, Chitragupta keeps the ledger at left, Tenali Raman argues at the center lectern, Tathacharya keeps the Prism score at right, Shravan listens at lower left">
 <defs><linearGradient id="g" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#ffe7a3"/><stop offset=".55" stop-color="#fff3d1"/><stop offset="1" stop-color="#fbf7ec"/></linearGradient>
 <radialGradient id="r"><stop stop-color="#ffd35c" stop-opacity=".55"/><stop offset="1" stop-color="#ffd35c" stop-opacity="0"/></radialGradient>
 <filter id="n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs>
 <rect width="1000" height="1200" fill="url(#g)"/><circle cx="830" cy="230" r="420" fill="url(#r)"/><circle cx="130" cy="880" r="360" fill="url(#r)"/>
 <rect width="1000" height="1200" filter="url(#n)" opacity=".13"/>
-<g fill="none" stroke="#2b2420" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M400 250V118Q400 96 500 96T600 118V250"/><path d="M418 250V128Q500 108 582 128V250" stroke-width="1.4"/><path d="M340 300H660L678 316H322Z"/><path d="M322 316V421H678V316"/><path d="M336 330H664V407H336Z" stroke-width="1.4"/><path d="M318 421H250V350H322M682 421H750V350H678" stroke-width="1.8"/><path d="M170 440L60 1150M830 440L940 1150M170 440H300M700 440H830" stroke-width="1.8"/><path d="M165 600H335L347 618H153Z"/><path d="M153 618V706H347V618"/><path d="M167 632H333V692H167Z" stroke-width="1.4"/><path d="M680 640H830L844 658H666Z"/><path d="M666 658V678H844V658"/><path d="M680 672H830V664H680Z" stroke-width="1.4"/><path d="M674 678V745M836 678V745"/><path d="M448 672H552L538 690H462ZM462 690L474 800H526L538 690M446 800H554"/><path d="M520 672Q522 640 500 628" stroke-width="1.8"/><circle cx="496" cy="625" r="7"/><path d="M105 850H440M105 862H440M105 905H440"/><path d="M105 862V905" stroke-width="1.4"/><path d="M142 862V905" stroke-width="1.4"/><path d="M179 862V905" stroke-width="1.4"/><path d="M217 862V905" stroke-width="1.4"/><path d="M254 862V905" stroke-width="1.4"/><path d="M291 862V905" stroke-width="1.4"/><path d="M328 862V905" stroke-width="1.4"/><path d="M366 862V905" stroke-width="1.4"/><path d="M403 862V905" stroke-width="1.4"/><path d="M440 862V905" stroke-width="1.4"/><path d="M560 850H895M560 862H895M560 905H895"/><path d="M560 862V905" stroke-width="1.4"/><path d="M597 862V905" stroke-width="1.4"/><path d="M634 862V905" stroke-width="1.4"/><path d="M672 862V905" stroke-width="1.4"/><path d="M709 862V905" stroke-width="1.4"/><path d="M746 862V905" stroke-width="1.4"/><path d="M783 862V905" stroke-width="1.4"/><path d="M821 862V905" stroke-width="1.4"/><path d="M858 862V905" stroke-width="1.4"/><path d="M895 862V905" stroke-width="1.4"/><path d="M118 945Q118 933 130 933H428Q440 933 440 945V971H118Z"/><path d="M118 971L114 987H440V971M132 987V1001M426 987V1001" stroke-width="1.6"/><path d="M560 945Q560 933 572 933H870Q882 933 882 945V971H560Z"/><path d="M560 971L556 987H882V971M574 987V1001M868 987V1001" stroke-width="1.6"/><path d="M105 1025Q105 1013 117 1013H428Q440 1013 440 1025V1051H105Z"/><path d="M105 1051L101 1067H440V1051M119 1067V1081M426 1067V1081" stroke-width="1.6"/><path d="M560 1025Q560 1013 572 1013H883Q895 1013 895 1025V1051H560Z"/><path d="M560 1051L556 1067H895V1051M574 1067V1081M881 1067V1081" stroke-width="1.6"/><path d="M92 1105Q92 1093 104 1093H428Q440 1093 440 1105V1131H92Z"/><path d="M92 1131L88 1147H440V1131M106 1147V1161M426 1147V1161" stroke-width="1.6"/><path d="M560 1105Q560 1093 572 1093H896Q908 1093 908 1105V1131H560Z"/><path d="M560 1131L556 1147H908V1131M574 1147V1161M894 1147V1161" stroke-width="1.6"/></g><g></g><g class="bot raya"><g transform="translate(500 232) scale(1.12)"><path d="M66.0 0.0Q76.5 20.5 57.2 33.0Q56.0 56.0 33.0 57.2Q20.5 76.5 0.0 66.0Q-20.5 76.5 -33.0 57.2Q-56.0 56.0 -57.2 33.0Q-76.5 20.5 -66.0 0.0Q-76.5 -20.5 -57.2 -33.0Q-56.0 -56.0 -33.0 -57.2Q-20.5 -76.5 -0.0 -66.0Q20.5 -76.5 33.0 -57.2Q56.0 -56.0 57.2 -33.0Q76.5 -20.5 66.0 0.0Z" fill="#f2b42c"/><g class="eyes" fill="#2b2420"><ellipse cx="-17" cy="-6" rx="5.5" ry="7"/><ellipse cx="17" cy="-6" rx="5.5" ry="7"/></g><path d="M-15 17Q0 27 15 17" stroke="#2b2420" stroke-width="4" fill="none" stroke-linecap="round"/><g class="turban"><path d="M-34 -48Q-36 -82 0 -84Q36 -82 34 -48Q0 -61 -34 -48Z" fill="#c8472f"/><path d="M-30 -58Q0 -80 28 -68" fill="none" stroke="#fff8e8" stroke-width="3" opacity=".65"/><circle cy="-70" r="6" fill="#fff8e8"/></g></g></g><g class="bot chitra"><g transform="translate(225 548) scale(0.95)"><path d="M60.0 0.0Q71.0 29.4 42.4 42.4Q29.4 71.0 0.0 60.0Q-29.4 71.0 -42.4 42.4Q-71.0 29.4 -60.0 0.0Q-71.0 -29.4 -42.4 -42.4Q-29.4 -71.0 -0.0 -60.0Q29.4 -71.0 42.4 -42.4Q71.0 -29.4 60.0 0.0Z" fill="#8c63c4"/><g class="eyes" fill="#2b2420"><ellipse cx="-12" cy="0" rx="5.5" ry="7"/><ellipse cx="22" cy="0" rx="5.5" ry="7"/></g><path d="M-6 22Q4 29 15 20" stroke="#2b2420" stroke-width="4" fill="none" stroke-linecap="round"/><g class="turban"><path d="M-34 -44Q-36 -78 0 -80Q36 -78 34 -44Q0 -57 -34 -44Z" fill="#2f8f74"/><path d="M-30 -54Q0 -76 28 -64" fill="none" stroke="#fff8e8" stroke-width="3" opacity=".65"/><circle cy="-66" r="6" fill="#fff8e8"/></g></g><g transform="translate(285 590) rotate(-9)"><path d="M-34 -22H-8L0 -14H36V22H-34Z" fill="#f6d98a" stroke="#2b2420" stroke-width="2.4"/><path d="M-22 -2H22M-22 9H10" stroke="#2b2420" stroke-width="2"/><circle cx="-36" cy="6" r="11" fill="#8c63c4"/></g></g><g class="bot tenali"><g transform="translate(500 548)"><path d="M-52 14Q-96 4 -104 -42" fill="none" stroke="#ee6a55" stroke-width="17" stroke-linecap="round"/><path d="M52 18Q92 30 116 4" fill="none" stroke="#ee6a55" stroke-width="17" stroke-linecap="round"/></g><g transform="translate(500 548) scale(1.12)"><path d="M62.0 0.0Q74.9 24.3 50.2 36.4Q46.3 63.7 19.2 59.0Q0.0 78.7 -19.2 59.0Q-46.3 63.7 -50.2 36.4Q-74.9 24.3 -62.0 0.0Q-74.9 -24.3 -50.2 -36.4Q-46.3 -63.7 -19.2 -59.0Q-0.0 -78.7 19.2 -59.0Q46.3 -63.7 50.2 -36.4Q74.9 -24.3 62.0 0.0Z" fill="#ee6a55"/><g class="eyes" fill="#2b2420"><ellipse cx="-17" cy="-8" rx="5.5" ry="7"/><ellipse cx="17" cy="-8" rx="5.5" ry="7"/></g><path d="M-30 -24L-10 -30M10 -30L30 -24" stroke="#2b2420" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-17 12Q0 8 17 12Q13 36 0 36T-17 12Z" fill="#2b2420"/><g class="turban"><path d="M-34 -46Q-36 -80 0 -82Q36 -80 34 -46Q0 -59 -34 -46Z" fill="#3b5bb5"/><path d="M-30 -56Q0 -78 28 -66" fill="none" stroke="#fff8e8" stroke-width="3" opacity=".65"/><circle cy="-68" r="6" fill="#fff8e8"/></g></g><path d="M376 458l-16-12M392 440l-6-18M640 514l20-9M638 538l22 3" stroke="#2b2420" stroke-width="4" fill="none" stroke-linecap="round"/></g><g class="bot shravan"><g transform="translate(752 585) scale(0.98)"><path d="M0-62C46-62 64-26 62 16S38 62 0 62-60 52-62 16-46-62 0-62Z" fill="#35a99a"/><g class="eyes" fill="#2b2420"><ellipse cx="-23" cy="-6" rx="5.5" ry="7"/><ellipse cx="11" cy="-6" rx="5.5" ry="7"/></g><path d="M-12 20Q-3 26 8 20" stroke="#2b2420" stroke-width="4" fill="none" stroke-linecap="round"/><g class="turban"><path d="M-34 -46Q-36 -80 0 -82Q36 -80 34 -46Q0 -59 -34 -46Z" fill="#f2b42c"/><path d="M-30 -56Q0 -78 28 -66" fill="none" stroke="#fff8e8" stroke-width="3" opacity=".65"/><circle cy="-68" r="6" fill="#fff8e8"/></g><g fill="#1f6f66"><rect x="-72" y="-14" width="17" height="42" rx="8"/><rect x="55" y="-14" width="17" height="42" rx="8"/></g></g><path class="waves" d="M654 562q-12 20 0 40M638 550q-20 32 0 64" stroke="#2b2420" stroke-width="4" fill="none" stroke-linecap="round" opacity=".55"/></g></svg></div><p id="tally" aria-live="polite"></p><nav id="cases" aria-label="Cases"></nav><article id="trial">Opening the court…</article></main>
-<div id="dev" hidden></div>
+<g fill="none" stroke="#2b2420" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M400 250V118Q400 96 500 96T600 118V250"/><path d="M418 250V128Q500 108 582 128V250" stroke-width="1.4"/><path d="M340 300H660L678 316H322Z"/><path d="M322 316V421H678V316"/><path d="M336 330H664V407H336Z" stroke-width="1.4"/><path d="M318 421H250V350H322M682 421H750V350H678" stroke-width="1.8"/><path d="M170 440L60 1150M830 440L940 1150M170 440H300M700 440H830" stroke-width="1.8"/><path d="M165 600H335L347 618H153Z"/><path d="M153 618V706H347V618"/><path d="M167 632H333V692H167Z" stroke-width="1.4"/><path d="M680 640H830L844 658H666Z"/><path d="M666 658V678H844V658"/><path d="M680 672H830V664H680Z" stroke-width="1.4"/><path d="M674 678V745M836 678V745"/><path d="M356 700H644L724 915H276Z" fill="#f2b42c" fill-opacity=".3" stroke="#b0342b" stroke-width="2" stroke-dasharray="12 7"/><path d="M382 726H618L672 884H328Z" fill="none" stroke="#b0342b" stroke-width="1.4" opacity=".75"/><g transform="translate(0 -30)"><path d="M448 672H552L538 690H462ZM462 690L474 800H526L538 690M446 800H554"/></g></g><g></g><g class="bot raya"><g class="you-badge"><rect x="460" y="100" width="80" height="32" rx="16" fill="#2b2420"/><text id="youTag" x="500" y="122" text-anchor="middle" font-size="16" font-weight="700" fill="#fff8e8" font-family="Noto Sans,sans-serif" letter-spacing=".06em">YOU</text></g><g transform="translate(500 232) scale(1.12)"><path d="M66.0 0.0Q76.5 20.5 57.2 33.0Q56.0 56.0 33.0 57.2Q20.5 76.5 0.0 66.0Q-20.5 76.5 -33.0 57.2Q-56.0 56.0 -57.2 33.0Q-76.5 20.5 -66.0 0.0Q-76.5 -20.5 -57.2 -33.0Q-56.0 -56.0 -33.0 -57.2Q-20.5 -76.5 -0.0 -66.0Q20.5 -76.5 33.0 -57.2Q56.0 -56.0 57.2 -33.0Q76.5 -20.5 66.0 0.0Z" fill="#f2b42c"/><g class="eyes" fill="#2b2420"><ellipse cx="-17" cy="-6" rx="5.5" ry="7"/><ellipse cx="17" cy="-6" rx="5.5" ry="7"/></g><path d="M-15 17Q0 27 15 17" stroke="#2b2420" stroke-width="4" fill="none" stroke-linecap="round"/><g class="turban"><path d="M-34 -48Q-36 -82 0 -84Q36 -82 34 -48Q0 -61 -34 -48Z" fill="#c8472f"/><path d="M-30 -58Q0 -80 28 -68" fill="none" stroke="#fff8e8" stroke-width="3" opacity=".65"/><circle cy="-70" r="6" fill="#fff8e8"/></g></g></g><g class="bot chitra"><g transform="translate(225 548) scale(0.95)"><path d="M60.0 0.0Q71.0 29.4 42.4 42.4Q29.4 71.0 0.0 60.0Q-29.4 71.0 -42.4 42.4Q-71.0 29.4 -60.0 0.0Q-71.0 -29.4 -42.4 -42.4Q-29.4 -71.0 -0.0 -60.0Q29.4 -71.0 42.4 -42.4Q71.0 -29.4 60.0 0.0Z" fill="#8c63c4"/><g class="eyes" fill="#2b2420"><ellipse cx="-12" cy="0" rx="5.5" ry="7"/><ellipse cx="22" cy="0" rx="5.5" ry="7"/></g><path d="M-6 22Q4 29 15 20" stroke="#2b2420" stroke-width="4" fill="none" stroke-linecap="round"/><g class="turban"><path d="M-34 -44Q-36 -78 0 -80Q36 -78 34 -44Q0 -57 -34 -44Z" fill="#2f8f74"/><path d="M-30 -54Q0 -76 28 -64" fill="none" stroke="#fff8e8" stroke-width="3" opacity=".65"/><circle cy="-66" r="6" fill="#fff8e8"/></g></g><g transform="translate(285 590) rotate(-9)"><path d="M-34 -22H-8L0 -14H36V22H-34Z" fill="#f6d98a" stroke="#2b2420" stroke-width="2.4"/><path d="M-22 -2H22M-22 9H10" stroke="#2b2420" stroke-width="2"/><circle cx="-36" cy="6" r="11" fill="#8c63c4"/></g></g><g class="bot tenali"><g transform="translate(500 548)"><path d="M-52 14Q-96 4 -104 -42" fill="none" stroke="#ee6a55" stroke-width="17" stroke-linecap="round"/><path d="M52 18Q92 30 116 4" fill="none" stroke="#ee6a55" stroke-width="17" stroke-linecap="round"/></g><g transform="translate(500 548) scale(1.12)"><path d="M62.0 0.0Q74.9 24.3 50.2 36.4Q46.3 63.7 19.2 59.0Q0.0 78.7 -19.2 59.0Q-46.3 63.7 -50.2 36.4Q-74.9 24.3 -62.0 0.0Q-74.9 -24.3 -50.2 -36.4Q-46.3 -63.7 -19.2 -59.0Q-0.0 -78.7 19.2 -59.0Q46.3 -63.7 50.2 -36.4Q74.9 -24.3 62.0 0.0Z" fill="#ee6a55"/><g class="eyes" fill="#2b2420"><ellipse cx="-17" cy="-8" rx="5.5" ry="7"/><ellipse cx="17" cy="-8" rx="5.5" ry="7"/></g><path d="M-30 -24L-10 -30M10 -30L30 -24" stroke="#2b2420" stroke-width="4" fill="none" stroke-linecap="round"/><path class="mouth" d="M-17 12Q0 8 17 12Q13 36 0 36T-17 12Z" fill="#2b2420"/><g class="turban"><path d="M-34 -46Q-36 -80 0 -82Q36 -80 34 -46Q0 -59 -34 -46Z" fill="#3b5bb5"/><path d="M-30 -56Q0 -78 28 -66" fill="none" stroke="#fff8e8" stroke-width="3" opacity=".65"/><circle cy="-68" r="6" fill="#fff8e8"/></g></g><path d="M376 458l-16-12M392 440l-6-18M640 514l20-9M638 538l22 3" stroke="#2b2420" stroke-width="4" fill="none" stroke-linecap="round"/><g class="waves" stroke="#2b2420" stroke-width="3.4" fill="none" stroke-linecap="round"><path d="M578 580q10 20 0 40"/><path d="M594 570q16 30 0 60"/></g></g><g class="bot tatha"><g transform="translate(752 585) scale(0.95)"><path d="M60.0 0.0Q71.0 29.4 42.4 42.4Q29.4 71.0 0.0 60.0Q-29.4 71.0 -42.4 42.4Q-71.0 29.4 -60.0 0.0Q-71.0 -29.4 -42.4 -42.4Q-29.4 -71.0 -0.0 -60.0Q29.4 -71.0 42.4 -42.4Q71.0 -29.4 60.0 0.0Z" fill="#3b5bb5"/><g class="eyes" fill="#2b2420"><ellipse cx="-17" cy="-6" rx="5.5" ry="7"/><ellipse cx="17" cy="-6" rx="5.5" ry="7"/></g><path d="M-30 -24L-10 -30M10 -30L30 -24" stroke="#2b2420" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-16 18Q0 28 16 16" stroke="#2b2420" stroke-width="4" fill="none" stroke-linecap="round"/><g class="turban"><path d="M-34 -44Q-36 -78 0 -80Q36 -78 34 -44Q0 -57 -34 -44Z" fill="#f2b42c"/><path d="M-30 -54Q0 -76 28 -64" fill="none" stroke="#fff8e8" stroke-width="3" opacity=".65"/><circle cy="-66" r="6" fill="#fff8e8"/></g></g></g><g class="bot shravan"><g transform="translate(150 790) scale(0.7)"><path d="M0-62C46-62 64-26 62 16S38 62 0 62-60 52-62 16-46-62 0-62Z" fill="#35a99a"/><g class="eyes" fill="#2b2420"><ellipse cx="-23" cy="-6" rx="5.5" ry="7"/><ellipse cx="11" cy="-6" rx="5.5" ry="7"/></g><path d="M-12 20Q-3 26 8 20" stroke="#2b2420" stroke-width="4" fill="none" stroke-linecap="round"/><g class="turban"><path d="M-34 -46Q-36 -80 0 -82Q36 -80 34 -46Q0 -59 -34 -46Z" fill="#f2b42c"/><path d="M-30 -56Q0 -78 28 -66" fill="none" stroke="#fff8e8" stroke-width="3" opacity=".65"/><circle cy="-68" r="6" fill="#fff8e8"/></g><g fill="#1f6f66"><rect x="-72" y="-14" width="17" height="42" rx="8"/><rect x="55" y="-14" width="17" height="42" rx="8"/></g></g><path class="waves" d="M206 774q12 18 0 36M220 762q18 30 0 60" stroke="#2b2420" stroke-width="4" fill="none" stroke-linecap="round"/></g><g class="lbl"><rect x="398" y="350" width="204" height="50" rx="12"/><text class="nm" x="500" y="373" text-anchor="middle" data-i18n="chRaya">Raya</text><text class="rl" x="500" y="392" text-anchor="middle" data-i18n="chRayaRole">You — the Judge</text></g><g class="lbl"><rect x="128" y="646" width="204" height="50" rx="12"/><text class="nm" x="230" y="669" text-anchor="middle" data-i18n="chChitra">Chitragupta</text><text class="rl" x="230" y="688" text-anchor="middle" data-i18n="chChitraRole">Keeper of the ledger</text></g><g class="lbl"><rect x="398" y="786" width="204" height="50" rx="12"/><text class="nm" x="500" y="809" text-anchor="middle" data-i18n="chTenali">Tenali Raman</text><text class="rl" x="500" y="828" text-anchor="middle" data-i18n="chTenaliRole">Strategist</text></g><g class="lbl"><rect x="653" y="682" width="204" height="50" rx="12"/><text class="nm" x="755" y="705" text-anchor="middle" data-i18n="chTatha">Tathacharya</text><text class="rl" x="755" y="724" text-anchor="middle" data-i18n="chTathaRole">Rival — Prism score</text></g><g class="lbl"><rect x="48" y="846" width="204" height="50" rx="12"/><text class="nm" x="150" y="869" text-anchor="middle" data-i18n="chShravan">Shravan</text><text class="rl" x="150" y="888" text-anchor="middle" data-i18n="chShravanRole">Listener — hears the alert</text></g></svg>
+    </div>
+  </div>
+  <div class="stage-ui">
+    <button type="button" id="cutToggle" aria-pressed="true"><span data-i18n="cutscene">Cutscene</span>: <span id="cutState">On</span></button>
+    <p class="stage-prompt" id="stagePrompt" aria-live="polite"></p>
+  </div>
+</div>
+
+<p id="tally" aria-live="polite"></p>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="sections" aria-label="Trials"><p class="empty">Opening the court…</p></div>
+</main>
+
 <script>
 const $=s=>document.querySelector(s);
-addEventListener("pointermove",e=>document.querySelectorAll("#bots .eyes").forEach(g=>{const r=g.getBoundingClientRect(),a=Math.atan2(e.clientY-r.y-r.height/2,e.clientX-r.x-r.width/2);g.style.transform=`translate(${Math.cos(a)*3}px,${Math.sin(a)*3}px)`}));
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>`&#${c.charCodeAt()};`);
-let cases=[],i=0,saved={};try{saved=JSON.parse(localStorage.court||"{}")||{}}catch{}
-const mood=c=>{const b=$("#bots");b.classList.remove("smirk","fly","judged","talking");if(c)b.classList.add(c)};
-function show(){
- mood();const c=cases[i],t=$("#trial"),v=saved[c.id];
- $("#cases").innerHTML=cases.map((x,n)=>`<button aria-pressed="${n==i}" data-n="${n}">${esc(x.id)}${saved[x.id]?" ✓":""}</button>`).join("");
- const k=Object.keys(saved).filter(id=>cases.some(x=>x.id==id)).length;$("#tally").textContent=`You have judged ${k} of ${cases.length} ${cases.length==1?"case":"cases"}.`;
- t.innerHTML=`<h2>${esc(c.id)}, ${esc(c.lang)}</h2><audio controls preload="none" src="${esc(c.audio)}"></audio><p id="noaudio" hidden>This recording could not be loaded.</p>
- <div id="shut"><h3><label for="heard">Shut your eyes. What did you hear?</label></h3><textarea id="heard" rows="2">${esc(v?.heard)}</textarea><div class="row"><button id="reveal">Reveal the text</button></div></div>
- <div id="truth" hidden><h3>Sent to the speaker</h3><p dir="auto">${esc(c.sent)||"Not recorded"}</p><h3>Written by Saaras</h3><p dir="auto">${esc(c.heard)||"No transcript"}</p>
- <h3>Chitragupta says</h3><p>${c.status=="SUSPECT"?"Suspect. Missing: "+esc(String(c.missing).replaceAll(";",", ")):"Numbers match."}</p><h3>Your verdict</h3><div class="row">
- ${[["CONFIRMED_BUG","It’s a bug"],["SOUNDED_RIGHT","Sounded right"],["UNSURE","Not sure"]].map(([a,b])=>`<button data-v="${a}" aria-pressed="${v?.verdict==a}">${b}</button>`).join("")}</div>
- <p id="court">${v?"Project ear check: "+({CONFIRMED_BUG:"a bug",SOUNDED_RIGHT:"sounded right"}[c.verdict]||"not checked yet"):""}</p></div>`;
- const reveal=()=>{$("#truth").hidden=false;$("#reveal").hidden=true;mood(c.status=="SUSPECT"?"smirk":"")};
- $("#reveal").onclick=reveal;if(v)reveal();const au=t.querySelector("audio"),talk=on=>$("#bots").classList.toggle("talking",on);au.onplay=()=>talk(true);au.onpause=au.onended=()=>talk(false);au.onerror=()=>$("#noaudio").hidden=false;
+
+/* ---------- Translations (UI chrome). Missing keys fall back to en-IN/English. ---------- */
+const I18N={
+"en-IN":{
+title:"Tenali Raman’s Court",
+sub:"A machine read an alert aloud. Did it say the right thing? Listen, then judge.",
+howTitle:"How to Play",
+s1:"Pick a language and a trial.",
+s2:"Listen to the audio first.",
+s3:"Cast your ruling: “It survived”, “Something was lost”, or “Not sure”.",
+s4:"Reveal Chitragupta’s ledger and the Prism score.",
+s5:"Export your rulings as JSON.",
+note:"Your human rulings are saved only on this device (localStorage) and in the JSON you export. They do NOT overwrite the machine flags in web/trials.json.",
+langLabel:"Language",langAll:"All Languages",
+crossOath:"Show cross-lingual oath trials (e.g. OA-EN-HI, OA-EN-TA)",
+secTwin:"Twin Trap",secRelay:"Relay",secNoise:"Noise",secOath:"Oath",
+rawLink:"Raw Ledger (trials.html)",export:"Download Rulings JSON",
+listenHint:"Listen to every step first. The full text stays hidden until you reveal the ledger.",
+stepsTitle:"Step-by-step playback",
+playMerged:"Play Merged Sequence",stop:"Stop",
+nowPlaying:"Now playing: {label}",
+rulingTitle:"Your ruling (Raya’s seat)",
+rSurvived:"It survived",rLost:"Something was lost",rUnsure:"Not sure",
+reveal:"Reveal Chitragupta’s ledger & Prism score",
+ledgerTitle:"Chitragupta’s ledger",
+original:"Original",sent:"Sent to the speaker",heard:"Written by Saaras",
+machineFlag:"Machine flag",lostAt:"Lost at",earCheck:"Project ear check",notDone:"not done yet",
+flagNotProof:"A flag is not proof.",
+prismLabel:"Tathacharya, fictional rival",
+prismFine:"“Flawless, your majesty!”",prismDoubt:"“Hmm. Even I have doubts.”",
+prismLow:"Sarvam Prism’s actual lowest score",
+prismNone:"No Prism score for this trial.",
+tally:"You have judged {k} of {n} trials.",
+tallyOne:"You have judged {k} of {n} trial.",
+empty:"No trials match this language. Pick “All Languages” or turn on cross-lingual oath trials.",
+loadFail:"The trial file could not be loaded. Check that trials.json exists, then reload.",
+emptyFile:"trials.json has no trials.",renderFail:"The trials loaded, but the list could not be drawn. Open the browser console for the error.",
+pickTrial:"Pick a trial from a section above to begin.",
+crux:"Listen for:",
+chTenali:"Tenali Raman",chTenaliRole:"Strategist",
+chRaya:"Raya",chRayaRole:"You — the Judge",
+chChitra:"Chitragupta",chChitraRole:"Keeper of the ledger",
+chTatha:"Tathacharya",chTathaRole:"Rival — Prism score",
+youTag:"YOU",
+chShravan:"Shravan",chShravanRole:"Listener — hears the alert",
+cutscene:"Cutscene",on:"On",off:"Off",
+camTenali:"Tenali Raman speaks…",camListen:"Shravan and Tathacharya listen…",camRaya:"Your turn, Raya. Cast your ruling below.",
+stageAria:"Darbar courtroom: Raya (YOU) presides on the throne, Chitragupta keeps the ledger at left, Tenali Raman argues at the center lectern, Tathacharya keeps the Prism score at right, Shravan listens at lower left",
+stepFailed:"This step file could not be loaded. Playback skips to the next step.",
+mergedFail:"Merged playback is not available in this browser. Use the step buttons.",
+exportDone:"Downloaded {n} rulings."
+},
+"hi-IN":{
+title:"तेनाली राम का दरबार",
+sub:"एक मशीन ने अलर्ट ज़ोर से पढ़ा। क्या उसने सही बात कही? पहले सुनिए, फिर न्याय कीजिए।",
+howTitle:"कैसे खेलें",
+s1:"भाषा और एक ट्रायल चुनिए।",
+s2:"पहले ऑडियो सुनिए।",
+s3:"अपना फ़ैसला दीजिए: “यह बच गया”, “कुछ छूट गया”, या “पक्का नहीं”।",
+s4:"चित्रगुप्त का बहीखाता और प्रिज़्म स्कोर देखिए।",
+s5:"अपने फ़ैसले JSON में डाउनलोड कीजिए।",
+note:"आपके फ़ैसले सिर्फ़ इसी डिवाइस पर (localStorage) और डाउनलोड की गई JSON में सेव होते हैं। ये web/trials.json के मशीन फ़्लैग को नहीं बदलते।",
+langLabel:"भाषा",langAll:"सभी भाषाएँ",
+crossOath:"दो भाषाओं वाले ओथ ट्रायल भी दिखाइए (जैसे OA-EN-HI, OA-EN-TA)",
+secTwin:"जुड़वाँ जाल",secRelay:"रिले",secNoise:"शोर",secOath:"शपथ",
+rawLink:"रॉ लेजर (trials.html)",export:"फ़ैसलों की JSON डाउनलोड कीजिए",
+listenHint:"पहले हर स्टेप सुनिए। बहीखाता खोलने तक पूरा टेक्स्ट छिपा रहता है।",
+stepsTitle:"एक-एक स्टेप सुनिए",
+playMerged:"पूरा क्रम एक साथ चलाइए",stop:"रोकिए",
+nowPlaying:"अभी चल रहा है: {label}",
+rulingTitle:"आपका फ़ैसला (राया की कुर्सी)",
+rSurvived:"यह बच गया",rLost:"कुछ छूट गया",rUnsure:"पक्का नहीं",
+reveal:"चित्रगुप्त का बहीखाता और प्रिज़्म स्कोर दिखाइए",
+ledgerTitle:"चित्रगुप्त का बहीखाता",
+original:"मूल",sent:"स्पीकर को भेजा गया",heard:"सारस ने लिखा",
+machineFlag:"मशीन फ़्लैग",lostAt:"कहाँ छूटा",earCheck:"प्रोजेक्ट कान जाँच",notDone:"अभी नहीं हुई",
+flagNotProof:"फ़्लैग सबूत नहीं है।",
+prismLabel:"ताताचार्य, काल्पनिक प्रतिद्वंद्वी",
+prismFine:"“बिल्कुल सही, महाराज!”",prismDoubt:"“हम्म। मुझे भी शक है।”",
+prismLow:"सार्वम प्रिज़्म का असली सबसे कम स्कोर",
+prismNone:"इस ट्रायल का प्रिज़्म स्कोर नहीं है।",
+tally:"आपने {n} में से {k} ट्रायल का फ़ैसला किया।",
+empty:"इस भाषा में कोई ट्रायल नहीं मिला। “सभी भाषाएँ” चुनिए या दो-भाषा ओथ ट्रायल चालू कीजिए।",
+loadFail:"ट्रायल फ़ाइल लोड नहीं हुई। देखिए कि trials.json मौजूद है, फिर पेज रीलोड कीजिए।",
+emptyFile:"trials.json में कोई ट्रायल नहीं है।",renderFail:"ट्रायल लोड हो गए, लेकिन सूची नहीं बन सकी। गड़बड़ी देखने के लिए ब्राउज़र कंसोल खोलिए।",
+pickTrial:"शुरू करने के लिए ऊपर किसी सेक्शन से ट्रायल चुनिए।",
+crux:"इस पर ध्यान दीजिए:",
+chTenali:"तेनाली राम",chTenaliRole:"रणनीतिकार",
+chRaya:"राया",chRayaRole:"आप — न्यायाधीश",
+chChitra:"चित्रगुप्त",chChitraRole:"बहीखाते का रक्षक",
+chTatha:"ताताचार्य",chTathaRole:"प्रतिद्वंद्वी — प्रिज़्म स्कोर",
+youTag:"आप",
+chShravan:"श्रवण",chShravanRole:"श्रोता — अलर्ट सुनता है",
+cutscene:"कटसीन",on:"चालू",off:"बंद",
+camTenali:"तेनाली राम बोल रहे हैं…",camListen:"श्रवण और ताताचार्य सुन रहे हैं…",camRaya:"अब आपकी बारी है, राया। नीचे अपना फ़ैसला दीजिए।",
+stageAria:"दरबार: राया (आप) सिंहासन पर बैठे हैं, चित्रगुप्त बाईं ओर बहीखाता रखते हैं, तेनाली राम बीच में मंच पर तर्क करते हैं, ताताचार्य दाईं ओर प्रिज़्म स्कोर रखते हैं, श्रवण नीचे बाईं ओर सुनता है",
+stepFailed:"यह स्टेप फ़ाइल लोड नहीं हुई। क्रम अगले स्टेप पर चला जाएगा।",
+mergedFail:"इस ब्राउज़र में एक साथ प्लेबैक नहीं चल सकता। स्टेप बटन इस्तेमाल कीजिए।",
+exportDone:"{n} फ़ैसले डाउनलोड हुए।"
+},
+"bn-IN":{
+title:"তেনালী রামের দরবার",
+sub:"একটি মেশিন জোরে একটি অ্যালার্ট পড়ল। সে কি ঠিক কথা বলল? আগে শুনুন, তারপর বিচার করুন।",
+howTitle:"কীভাবে খেলবেন",
+s1:"একটি ভাষা ও ট্রায়াল বাছুন।",
+s2:"আগে অডিও শুনুন।",
+s3:"আপনার রায় দিন: “এটা টিকে গেছে”, “কিছু হারিয়ে গেছে”, “নিশ্চিত নই”।",
+s4:"চিত্রগুপ্তের খাতা ও প্রিজম স্কোর দেখুন।",
+s5:"আপনার রায় JSON হিসেবে রপ্তানি করুন।",
+note:"আপনার রায় শুধু এই ডিভাইসে (localStorage) ও রপ্তানি করা JSON-এ জমা থাকে। এগুলো web/trials.json-এর মেশিন ফ্ল্যাগ বদলায় না।",
+langLabel:"ভাষা",langAll:"সব ভাষা",
+crossOath:"দুই ভাষার শপথ ট্রায়ালও দেখান (যেমন OA-EN-HI, OA-EN-TA)",
+secTwin:"যমজ ফাঁদ",secRelay:"রিলে",secNoise:"কোলাহল",secOath:"শপথ",
+rawLink:"রॉ লেজার (trials.html)",export:"রায়ের JSON ডাউনলোড করুন",
+listenHint:"আগে প্রতিটি ধাপ শুনুন। খাতা না খোলা পর্যন্ত পুরো লেখা লুকানো থাকে।",
+stepsTitle:"ধাপে ধাপে শোনা",
+playMerged:"পুরো ক্রম একসাথে চালান",stop:"থামুন",
+nowPlaying:"এখন চলছে: {label}",
+rulingTitle:"আপনার রায় (রায়ার আসন)",
+rSurvived:"এটা টিকে গেছে",rLost:"কিছু হারিয়ে গেছে",rUnsure:"নিশ্চিত নই",
+reveal:"চিত্রগুপ্তের খাতা ও প্রিজম স্কোর দেখান",
+ledgerTitle:"চিত্রগুপ্তের খাতা",
+original:"মূল",sent:"স্পিকারে পাঠানো হয়েছে",heard:"সারাস লিখেছে",
+machineFlag:"মেশিন ফ্ল্যাগ",lostAt:"হারানোর জায়গা",earCheck:"প্রজেক্ট কান পরীক্ষা",notDone:"এখনও হয়নি",
+flagNotProof:"ফ্ল্যাগ প্রমাণ নয়।",
+prismLabel:"তাতাচার্য, কাল্পনিক প্রতিদ্বন্দ্বী",
+prismFine:"“নিখুঁত, মহারাজ!”",prismDoubt:"“হুম। আমারও সন্দেহ আছে।”",
+prismLow:"সার্ভাম প্রিজমের আসল সবচেয়ে কম স্কোর",
+prismNone:"এই ট্রায়ালের কোনো প্রিজম স্কোর নেই।",
+tally:"আপনি {n}-এর মধ্যে {k}টি ট্রায়ালের রায় দিয়েছেন।",
+empty:"এই ভাষায় কোনো ট্রায়াল নেই। “সব ভাষা” বাছুন বা দুই ভাষার শপথ ট্রায়াল চালু করুন।",
+loadFail:"ট্রায়াল ফাইল লোড হয়নি। দেখুন trials.json আছে কি না, তারপর রিলোড করুন।",
+emptyFile:"trials.json-এ কোনো ট্রায়াল নেই।",renderFail:"ট্রায়াল লোড হয়েছে, কিন্তু তালিকা দেখানো যায়নি। ত্রুটি দেখতে ব্রাউজার কনসোল খুলুন।",
+pickTrial:"শুরু করতে উপরের কোনো অংশ থেকে একটি ট্রায়াল বাছুন।",
+crux:"এদিকে খেয়াল রাখুন:",
+chTenali:"তেনালী রাম",chTenaliRole:"কৌশলী",
+chRaya:"রায়া",chRayaRole:"আপনি — বিচারক",
+chChitra:"চিত্রগুপ্ত",chChitraRole:"খাতার রক্ষক",
+chTatha:"তাতাচার্য",chTathaRole:"প্রতিদ্বন্দ্বী — প্রিজম স্কোর",
+youTag:"আপনি",
+chShravan:"শ্রবণ",chShravanRole:"শ্রোতা — অ্যালার্ট শোনে",
+cutscene:"কাটসিন",on:"চালু",off:"বন্ধ",
+camTenali:"তেনালী রাম বলছেন…",camListen:"শ্রবণ ও তাতাচার্য শুনছেন…",camRaya:"এবার আপনার পালা, রায়া। নিচে আপনার রায় দিন।",
+stageAria:"দরবার: রায়া (আপনি) সিংহাসনে আছেন, চিত্রগুপ্ত বাঁয়ে খাতা রাখেন, তেনালী রাম মাঝখানে মঞ্চে যুক্তি দেন, তাতাচার্য ডানে প্রিজম স্কোর রাখেন, শ্রবণ নিচে বাঁয়ে শোনেন",
+stepFailed:"এই ধাপের ফাইল লোড হয়নি। ক্রম পরের ধাপে যাবে।",
+mergedFail:"এই ব্রাউজারে একসাথে প্লেব্যাক চলবে না। ধাপের বোতাম ব্যবহার করুন।",
+exportDone:"{n}টি রায় ডাউনলোড হয়েছে।"
+},
+"gu-IN":{
+title:"તેનાલી રામનો દરબાર",
+sub:"એક મશીને મોટેથી એલર્ટ વાંચ્યો. તેણે સાચી વાત કહી? પહેલાં સાંભળો, પછી ન્યાય કરો.",
+howTitle:"કેવી રીતે રમવું",
+s1:"ભાષા અને એક ટ્રાયલ પસંદ કરો.",
+s2:"પહેલાં ઓડિયો સાંભળો.",
+s3:"તમારો ચુકાદો આપો: “આ બચી ગયું”, “કંઈક ખોવાયું”, કે “ચોક્કસ નથી”.",
+s4:"ચિત્રગુપ્તનું ખાતું અને પ્રિઝમ સ્કોર જુઓ.",
+s5:"તમારા ચુકાદા JSON તરીકે નિકાસ કરો.",
+note:"તમારા ચુકાદા ફક્ત આ ડિવાઇસ પર (localStorage) અને નિકાસ કરેલી JSONમાં સચવાય છે. તેઓ web/trials.jsonના મશીન ફ્લેગ બદલતા નથી.",
+langLabel:"ભાષા",langAll:"બધી ભાષાઓ",
+crossOath:"બે-ભાષાના ઓથ ટ્રાયલ પણ બતાવો (જેમ કે OA-EN-HI, OA-EN-TA)",
+secTwin:"જોડિયું જાળું",secRelay:"રિલે",secNoise:"ઘોંઘાટ",secOath:"સોગંદ",
+rawLink:"રો લેજર (trials.html)",export:"ચુકાદાની JSON ડાઉનલોડ કરો",
+listenHint:"પહેલાં દરેક સ્ટેપ સાંભળો. ખાતું ખોલ્યા સુધી આખો ટેક્સ્ટ છુપાયેલો રહે છે.",
+stepsTitle:"એક-એક સ્ટેપ સાંભળો",
+playMerged:"આખો ક્રમ સાથે ચલાવો",stop:"બંધ કરો",
+nowPlaying:"હાલ ચાલે છે: {label}",
+rulingTitle:"તમારો ચુકાદો (રાયાની ખુરશી)",
+rSurvived:"આ બચી ગયું",rLost:"કંઈક ખોવાયું",rUnsure:"ચોક્કસ નથી",
+reveal:"ચિત્રગુપ્તનું ખાતું અને પ્રિઝમ સ્કોર બતાવો",
+ledgerTitle:"ચિત્રગુપ્તનું ખાતું",
+original:"મૂળ",sent:"સ્પીકરને મોકલાયું",heard:"સારસે લખ્યું",
+machineFlag:"મશીન ફ્લેગ",lostAt:"ક્યાં ખોવાયું",earCheck:"પ્રોજેક્ટ કાન તપાસ",notDone:"હજી થઈ નથી",
+flagNotProof:"ફ્લેગ પુરાવો નથી.",
+prismLabel:"તાતાચાર્ય, કાલ્પનિક પ્રતિસ્પર્ધી",
+prismFine:"“બિલકુલ સાચું, મહારાજ!”",prismDoubt:"“હમ્મ. મને પણ શંકા છે.”",
+prismLow:"સાર્વમ પ્રિઝમનો અસલી સૌથી નીચો સ્કોર",
+prismNone:"આ ટ્રાયલનો પ્રિઝમ સ્કોર નથી.",
+tally:"તમે {n}માંથી {k} ટ્રાયલનો ચુકાદો આપ્યો છે.",
+empty:"આ ભાષામાં કોઈ ટ્રાયલ નથી. “બધી ભાષાઓ” પસંદ કરો અથવા બે-ભાષાના ઓથ ટ્રાયલ ચાલુ કરો.",
+loadFail:"ટ્રાયલ ફાઇલ લોડ ન થઈ. તપાસો કે trials.json છે, પછી રીલોડ કરો.",
+emptyFile:"trials.jsonમાં કોઈ ટ્રાયલ નથી.",renderFail:"ટ્રાયલ લોડ થયા, પણ યાદી દેખાડી શકાઈ નહીં. ભૂલ જોવા બ્રાઉઝર કન્સોલ ખોલો.",
+pickTrial:"શરૂ કરવા ઉપરના કોઈ વિભાગમાંથી ટ્રાયલ પસંદ કરો.",
+crux:"આના પર ધ્યાન આપો:",
+chTenali:"તેનાલી રામ",chTenaliRole:"વ્યૂહરચનાકાર",
+chRaya:"રાયા",chRayaRole:"તમે — ન્યાયાધીશ",
+chChitra:"ચિત્રગુપ્ત",chChitraRole:"ખાતાના રક્ષક",
+chTatha:"તાતાચાર્ય",chTathaRole:"પ્રતિસ્પર્ધી — પ્રિઝમ સ્કોર",
+youTag:"તમે",
+chShravan:"શ્રવણ",chShravanRole:"શ્રોતા — એલર્ટ સાંભળે છે",
+cutscene:"કટસીન",on:"ચાલુ",off:"બંધ",
+camTenali:"તેનાલી રામ બોલે છે…",camListen:"શ્રવણ અને તાતાચાર્ય સાંભળે છે…",camRaya:"હવે તમારી વારી છે, રાયા. નીચે તમારો ચુકાદો આપો.",
+stageAria:"દરબાર: રાયા (તમે) સિંહાસન પર બેઠા છે, ચિત્રગુપ્ત ડાબે ખાતું રાખે છે, તેનાલી રામ વચ્ચે મંચ પર દલીલ કરે છે, તાતાચાર્ય જમણે પ્રિઝમ સ્કોર રાખે છે, શ્રવણ નીચે ડાબે સાંભળે છે",
+stepFailed:"આ સ્ટેપ ફાઇલ લોડ ન થઈ. ક્રમ આગલા સ્ટેપ પર જશે.",
+mergedFail:"આ બ્રાઉઝરમાં સાથે પ્લેબૅક ચાલશે નહીં. સ્ટેપ બટન વાપરો.",
+exportDone:"{n} ચુકાદા ડાઉનલોડ થયા."
+},
+"ta-IN":{
+title:"தெனாலி ராமன் அவை",
+sub:"ஒரு இயந்திரம் எச்சரிக்கையை வெளியே சொன்னது. அது சரியாகச் சொன்னதா? முதலில் கேளுங்கள், பிறகு தீர்ப்பு சொல்லுங்கள்.",
+howTitle:"எப்படி விளையாடுவது",
+s1:"ஒரு மொழியையும் ஒரு விசாரணையையும் தேர்வு செய்யுங்கள்.",
+s2:"முதலில் ஒலிப்பதிவைக் கேளுங்கள்.",
+s3:"உங்கள் தீர்ப்பைச் சொல்லுங்கள்: “இது தப்பியது”, “ஏதோ இழந்தது”, அல்லது “உறுதியில்லை”.",
+s4:"சித்ரகுப்தனின் கணக்கையும் பிரிசம் மதிப்பெண்ணையும் பாருங்கள்.",
+s5:"உங்கள் தீர்ப்புகளை JSON ஆகப் பதிவிறக்குங்கள்.",
+note:"உங்கள் தீர்ப்புகள் இந்தச் சாதனத்தில் (localStorage) மற்றும் பதிவிறக்கிய JSON இல் மட்டுமே சேமிக்கப்படும். அவை web/trials.json இல் உள்ள இயந்திரக் கொடிகளை மாற்றாது.",
+langLabel:"மொழி",langAll:"எல்லா மொழிகளும்",
+crossOath:"இரு மொழி உறுதிமொழி விசாரணைகளையும் காட்டு (எ.கா. OA-EN-HI, OA-EN-TA)",
+secTwin:"இரட்டைப் பொறி",secRelay:"தொடர் கேட்பு",secNoise:"இரைச்சல்",secOath:"உறுதிமொழி",
+rawLink:"மூலப் பதிவேடு (trials.html)",export:"தீர்ப்புகளை JSON ஆகப் பதிவிறக்கு",
+listenHint:"முதலில் ஒவ்வொரு படியையும் கேளுங்கள். கணக்கைத் திறக்கும் வரை முழு உரையும் மறைந்திருக்கும்.",
+stepsTitle:"படிப்படியாகக் கேட்க",
+playMerged:"முழு வரிசையையும் தொடர்ச்சியாக இயக்கு",stop:"நிறுத்து",
+nowPlaying:"இப்போது ஒலிக்கிறது: {label}",
+rulingTitle:"உங்கள் தீர்ப்பு (ராயாவின் இருக்கை)",
+rSurvived:"இது தப்பியது",rLost:"ஏதோ இழந்தது",rUnsure:"உறுதியில்லை",
+reveal:"சித்ரகுப்தனின் கணக்கு & பிரிசம் மதிப்பெண்ணைக் காட்டு",
+ledgerTitle:"சித்ரகுப்தனின் கணக்கு",
+original:"மூலம்",sent:"பேச்சாளருக்கு அனுப்பியது",heard:"சாரஸ் எழுதியது",
+machineFlag:"இயந்திரக் கொடி",lostAt:"இழந்த இடம்",earCheck:"திட்ட காது சோதனை",notDone:"இன்னும் முடியவில்லை",
+flagNotProof:"கொடி சான்று அல்ல.",
+prismLabel:"தாத்தாச்சாரியார், கற்பனை எதிரி",
+prismFine:"“குறையற்றது, மகாராஜா!”",prismDoubt:"“ஹ்ம். எனக்கும் சந்தேகம்.”",
+prismLow:"சார்வம் பிரிசத்தின் உண்மையான குறைந்த மதிப்பெண்",
+prismNone:"இந்த விசாரணைக்கு பிரிசம் மதிப்பெண் இல்லை.",
+tally:"{n} விசாரணைகளில் {k} தீர்ப்பு வழங்கியுள்ளீர்கள்.",
+empty:"இந்த மொழிக்கு விசாரணைகள் இல்லை. “எல்லா மொழிகளும்” தேர்வு செய்யுங்கள் அல்லது இரு மொழி உறுதிமொழி விசாரணைகளை இயக்குங்கள்.",
+loadFail:"விசாரணை கோப்பு ஏற்றப்படவில்லை. trials.json உள்ளதா எனப் பார்த்து மீண்டும் ஏற்றுங்கள்.",
+emptyFile:"trials.json-இல் விசாரணைகள் இல்லை.",renderFail:"விசாரணைகள் ஏற்றப்பட்டன, ஆனால் பட்டியலைக் காட்ட முடியவில்லை. பிழையைப் பார்க்க உலாவி கன்சோலைத் திறங்கள்.",
+pickTrial:"தொடங்க மேலே உள்ள பிரிவில் ஒரு விசாரணையைத் தேர்வு செய்யுங்கள்.",
+crux:"இதில் கவனம் வையுங்கள்:",
+chTenali:"தெனாலி ராமன்",chTenaliRole:"சூழ்ச்சியாளர்",
+chRaya:"ராயா",chRayaRole:"நீங்கள் — நீதிபதி",
+chChitra:"சித்ரகுப்தன்",chChitraRole:"கணக்கின் காவலர்",
+chTatha:"தாத்தாச்சாரியார்",chTathaRole:"எதிரி — பிரிசம் மதிப்பெண்",
+youTag:"நீங்கள்",
+chShravan:"சிரவணன்",chShravanRole:"கேட்பவர் — எச்சரிக்கையைக் கேட்கிறார்",
+cutscene:"கட்ஸீன்",on:"இயக்கு",off:"நிறுத்து",
+camTenali:"தெனாலி ராமன் பேசுகிறார்…",camListen:"சிரவணனும் தாத்தாச்சாரியாரும் கேட்கிறார்கள்…",camRaya:"இப்போது உங்கள் முறை, ராயா. கீழே உங்கள் தீர்ப்பைச் சொல்லுங்கள்.",
+stageAria:"அரங்கம்: ராயா (நீங்கள்) சிம்மாசனத்தில் அமர்ந்துள்ளார், சித்ரகுப்தன் இடதுபுறம் கணக்கை வைத்திருக்கிறார், தெனாலி ராமன் நடுவே மேடையில் வாதிடுகிறார், தாத்தாச்சாரியார் வலதுபுறம் பிரிசம் மதிப்பெண்ணை வைத்திருக்கிறார், சிரவணன் கீழ் இடதுபுறம் கேட்கிறார்",
+stepFailed:"இந்தப் படிக் கோப்பு ஏற்றப்படவில்லை. வரிசை அடுத்த படிக்குச் செல்லும்.",
+mergedFail:"இந்த உலாவியில் தொடர்ச்சி இயக்கம் இல்லை. படி பொத்தான்களைப் பயன்படுத்துங்கள்.",
+exportDone:"{n} தீர்ப்புகள் பதிவிறக்கப்பட்டன."
 }
-addEventListener("click",e=>{const d=e.target.dataset||{};
- if(d.n){i=+d.n;show()}
- if(d.v){const c=cases[i];saved[c.id]={verdict:d.v,heard:$("#heard").value};try{localStorage.court=JSON.stringify(saved)}catch{}show();mood(d.v=="CONFIRMED_BUG"?"fly":"");void $("#bots").offsetWidth;$("#bots").classList.add("judged")}});
-const local=["localhost","127.0.0.1"].includes(location.hostname),mode=local&&new URLSearchParams(location.search).get("data")||"real";
-if(local){$("#dev").hidden=false;$("#dev").innerHTML=["real","worst","empty"].map(m=>`<a class="${m==mode?"on":""}" href="?data=${m}">${m}</a>`).join("")}
-(mode=="empty"?Promise.resolve([]):fetch(mode=="worst"?"worst.json":"data.json").then(r=>{if(!r.ok)throw 0;return r.json()})).then(d=>{cases=d;d.length?show():$("#trial").textContent="No cases yet. Run build_data.py to add recorded trials."}).catch(()=>$("#trial").textContent="The case file could not be loaded. Check that data.json exists, then reload.");
-if("serviceWorker"in navigator&&!local)navigator.serviceWorker.register("sw.js");
+};
+const LANG_SHORT={"en-IN":"en","hi-IN":"hi","bn-IN":"bn","gu-IN":"gu","ta-IN":"ta"};
+const SECTION_ORDER=[["twin","secTwin"],["relay","secRelay"],["noise","secNoise"],["oath","secOath"]];
+const CODE2LANG={EN:"en-IN",HI:"hi-IN",BN:"bn-IN",GU:"gu-IN",TA:"ta-IN"};
+const RULING_KEYS={right:"rSurvived",lost:"rLost",unsure:"rUnsure"};
+const RULING_EN={right:"It survived",lost:"Something was lost",unsure:"Not sure"};
+
+let allTrials=[], currentId=null, lang="all", crossOn=true, uiLang="en-IN";
+let votes={}, details={}, revealedSet=new Set();
+const stageWrap=$("#stageWrap"), sectionsEl=$("#sections");
+
+function t(key,vars){
+  const d=I18N[uiLang]||I18N["en-IN"];
+  let s=(d[key]!=null?d[key]:I18N["en-IN"][key]);
+  if(s==null)s=key;
+  if(vars)for(const k in vars)s=s.replaceAll("{"+k+"}",vars[k]);
+  return s;
+}
+
+/* ---------- Persistence (localStorage only; trials.json is never written) ---------- */
+try{votes=JSON.parse(localStorage.trials||"{}")||{}}catch{votes={}}
+try{details=JSON.parse(localStorage.tenaliRulings||"{}")||{}}catch{details={}}
+function saveVotes(){
+  try{localStorage.trials=JSON.stringify(votes)}catch{}
+  try{localStorage.tenaliRulings=JSON.stringify(details)}catch{}
+}
+
+/* ---------- Trial helpers ---------- */
+function oathPair(tr){
+  if(tr.type!=="oath")return null;
+  const m=/^OA-([A-Z]{2})-([A-Z]{2})$/.exec(tr.id||"");
+  if(!m||!CODE2LANG[m[1]]||!CODE2LANG[m[2]])return null;
+  return [CODE2LANG[m[1]],CODE2LANG[m[2]]];
+}
+function matches(tr){
+  if(lang==="all")return true;
+  if(tr.lang===lang)return true;
+  const pair=oathPair(tr);
+  return !!(pair&&crossOn&&pair.includes(lang));
+}
+function visibleTrials(){return allTrials.filter(matches)}
+function currentTrial(){return allTrials.find(x=>x.id===currentId)||null}
+function isRevealed(tr){return !!votes[tr.id]||revealedSet.has(tr.id)}
+function badgeHTML(flag){return `<span class="badge ${flag==="SUSPECT"?"suspect":"kept"}">${esc(flag||"KEPT")}</span>`}
+
+/* ---------- Language / chrome ---------- */
+function applyChrome(){
+  document.documentElement.lang=LANG_SHORT[uiLang]||"en";
+  document.title=t("title");
+  document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n)});
+  $("#langSel").options[0].textContent=t("langAll");
+  const you=document.getElementById("youTag"); if(you)you.textContent=t("youTag");
+  const mergedBtn=document.getElementById("playMerged");
+  if(mergedBtn&&!mergedActive&&stepAudio===null)mergedBtn.textContent="▶ "+t("playMerged");
+  const svg=stageWrap&&stageWrap.querySelector("svg");
+  if(svg)svg.setAttribute("aria-label",t("stageAria"));
+  updateCutToggle();
+  applyCamera();
+}
+
+/* ---------- Stage (character states, camera, cutscene) ---------- */
+let playing=false, baseMode="idle", rayaPrompt=false, liveCam="tenali", cutsceneOn=true;
+try{cutsceneOn=localStorage.tenaliCutscene!=="0"}catch{}
+const stageScene=$("#stageScene"), stageTilt=$("#stageTilt"), cutToggle=$("#cutToggle"), cutState=$("#cutState"), stagePrompt=$("#stagePrompt");
+function cameraFor(){
+  if(!cutsceneOn)return "wide";
+  if(playing)return liveCam==="listen"?"listen":"tenali";
+  if(baseMode==="reveal"||baseMode==="ruled"||rayaPrompt)return "raya";
+  return "wide";
+}
+function promptKey(){
+  if(!cutsceneOn)return "";
+  if(playing)return liveCam==="listen"?"camListen":"camTenali";
+  if(baseMode==="reveal"||baseMode==="ruled"||rayaPrompt)return "camRaya";
+  return "";
+}
+function applyCamera(){
+  if(!stageWrap)return;
+  const cam=cameraFor();
+  if(stageWrap.dataset.cam!==cam)stageWrap.dataset.cam=cam;
+  if(stagePrompt){
+    const key=promptKey();
+    stagePrompt.textContent=key?t(key):"";
+    stagePrompt.classList.toggle("show",!!key);
+  }
+}
+function updateCutToggle(){
+  if(!cutToggle)return;
+  cutToggle.setAttribute("aria-pressed",cutsceneOn?"true":"false");
+  if(cutState)cutState.textContent=t(cutsceneOn?"on":"off");
+}
+function applyStage(){
+  stageWrap.dataset.mode=playing?"playing":baseMode;
+  if(!playing)stageWrap.dataset.mouth=(baseMode==="reveal"||baseMode==="ruled")?"smirk":"closed";
+  const np=document.getElementById("np");
+  if(np){
+    if(playing){
+      const tr=currentTrial();
+      const label=tr&&stepIdx>=0&&tr.steps[stepIdx]?tr.steps[stepIdx].label:"";
+      np.textContent=label?t("nowPlaying",{label}):"";
+    }else np.textContent="";
+  }
+  applyCamera();
+}
+function setBaseMode(m){baseMode=m;applyStage()}
+function setPlaying(on){playing=on;applyStage()}
+
+/* ---------- Playback ---------- */
+let stepAudio=null, stepIdx=-1, mergedActive=false, runSeq=0, mergedSources=[], audioCtx=null, analyser=null, mouthBuf=null, listenTimer=null;
+const bufferCache=new Map();
+function notice(msg){$("#status").textContent=msg||""}
+function highlight(idx){
+  document.querySelectorAll("#sections .step").forEach(li=>{
+    const on=+li.dataset.s===idx;
+    li.classList.toggle("active",on);
+    const st=li.querySelector(".step-state");
+    if(st)st.textContent=on&&idx>=0?"▶":(on?"":"");
+  });
+}
+function refreshPlayUI(){
+  const b=document.getElementById("playMerged");
+  if(!b)return;
+  b.setAttribute("aria-pressed",(mergedActive||stepAudio!==null)?"true":"false");
+  b.textContent=(mergedActive||stepAudio!==null)?"■ "+t("stop"):"▶ "+t("playMerged");
+}
+function stopPlayback(){
+  runSeq++;
+  if(listenTimer){clearTimeout(listenTimer);listenTimer=null}
+  if(stepAudio){const a=stepAudio;stepAudio=null;a.onended=null;a.onerror=null;a.ontimeupdate=null;try{a.pause()}catch{}}
+  mergedSources.forEach(s=>{try{s.stop()}catch{}});
+  mergedSources=[];
+  mergedActive=false;
+  rayaPrompt=false;
+  stepIdx=-1;
+  highlight(-1);
+  setPlaying(false);
+  refreshPlayUI();
+}
+function ensureAnalyser(){
+  if(analyser&&audioCtx)return true;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return false;
+  try{
+    if(!audioCtx)audioCtx=new AC();
+    analyser=audioCtx.createAnalyser();
+    analyser.fftSize=256;
+    analyser.smoothingTimeConstant=.55;
+    analyser.connect(audioCtx.destination);
+    mouthBuf=new Uint8Array(analyser.fftSize);
+    return true;
+  }catch(err){
+    console.error("tenali: audio analyser unavailable:",err);
+    analyser=null;
+    return false;
+  }
+}
+function playStep(i){
+  stopPlayback();
+  notice("");
+  const tr=currentTrial(); if(!tr||!tr.steps[i])return;
+  const s=tr.steps[i];
+  const a=new Audio(s.audio);
+  stepAudio=a; stepIdx=i; liveCam="tenali";
+  highlight(i); setPlaying(true); refreshPlayUI();
+  if(ensureAnalyser()){
+    try{
+      const src=audioCtx.createMediaElementSource(a);
+      src.connect(analyser);
+      if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{if(stepAudio===a){clear();notice(t("stepFailed"))}});
+    }catch(err){console.warn("tenali: step audio analyser not connected:",err)}
+  }
+  const clear=()=>{
+    if(stepAudio!==a)return;
+    stepAudio=null; stepIdx=-1; highlight(-1); setPlaying(false); refreshPlayUI();
+  };
+  a.ontimeupdate=()=>{
+    if(stepAudio!==a||liveCam==="listen")return;
+    if(isFinite(a.duration)&&a.duration>0&&a.currentTime>a.duration*.55){liveCam="listen";applyCamera()}
+  };
+  a.onended=()=>{if(stepAudio===a)rayaPrompt=true;clear()};
+  a.onerror=()=>{clear();notice(t("stepFailed"))};
+  const p=a.play();
+  if(p&&p.catch)p.catch(()=>{clear();notice(t("stepFailed"))});
+}
+function loadBuffer(url){
+  if(bufferCache.has(url))return bufferCache.get(url);
+  const p=fetch(url).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>{
+    if(!audioCtx)throw new Error("no-audio-context");
+    audioCtx.decodeAudioData(ab,res,rej);
+  }));
+  bufferCache.set(url,p);
+  p.catch(()=>bufferCache.delete(url));
+  return p;
+}
+function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+async function playMerged(){
+  const tr=currentTrial(); if(!tr||!tr.steps.length)return;
+  stopPlayback();
+  notice("");
+  if(!ensureAnalyser()){notice(t("mergedFail"));return}
+  try{
+    if(audioCtx.state==="suspended")await audioCtx.resume();
+  }catch{notice(t("mergedFail"));return}
+  const myRun=++runSeq;
+  mergedActive=true; refreshPlayUI();
+  let failed=false;
+  for(let i=0;i<tr.steps.length;i++){
+    if(myRun!==runSeq)return;
+    const s=tr.steps[i];
+    liveCam="tenali";
+    stepIdx=i; highlight(i); setPlaying(true); applyStage();
+    try{
+      const buf=await loadBuffer(s.audio);
+      if(myRun!==runSeq)return;
+      await new Promise((res,rej)=>{
+        const src=audioCtx.createBufferSource();
+        src.buffer=buf; src.connect(analyser||audioCtx.destination);
+        mergedSources.push(src);
+        src.onended=res;
+        if(listenTimer)clearTimeout(listenTimer);
+        listenTimer=setTimeout(()=>{if(myRun===runSeq&&mergedActive){liveCam="listen";applyCamera()}},Math.max(400,buf.duration*1000*.55));
+        try{src.start()}catch(e){rej(e)}
+      });
+    }catch(e){
+      if(myRun!==runSeq)return;
+      failed=true;
+      notice(t("stepFailed"));
+      await wait(350);
+    }
+  }
+  if(myRun!==runSeq)return;
+  if(listenTimer){clearTimeout(listenTimer);listenTimer=null}
+  if(!failed)rayaPrompt=true;
+  mergedActive=false; stepIdx=-1; highlight(-1); setPlaying(false); refreshPlayUI();
+  if(failed)notice(t("stepFailed"));
+}
+
+/* ---------- Stage depth, eye tracking, audio mouth, performance gating ---------- */
+const reduceMotion=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):{matches:false};
+const eyeEls=Array.from(stageWrap.querySelectorAll(".eyes"));
+const eyeTargets=eyeEls.map(()=>({x:0,y:0}));
+const eyeNow=eyeEls.map(()=>({x:0,y:0}));
+let tiltTX=0, tiltTY=0, tiltX=0, tiltY=0, rafId=0, stageOn=false, stageVisible=true, pointerRaf=0, lastPX=0, lastPY=0, hasPointer=false;
+
+function setEyeTargets(cx,cy){
+  for(let i=0;i<eyeEls.length;i++){
+    const r=eyeEls[i].getBoundingClientRect();
+    if(!r.width&&!r.height){eyeTargets[i].x=0;eyeTargets[i].y=0;continue}
+    const dx=cx-(r.left+r.width/2), dy=cy-(r.top+r.height/2);
+    const d=Math.hypot(dx,dy)||1;
+    const k=Math.min(1,d/160);
+    eyeTargets[i].x=(dx/d)*k*3.2;
+    eyeTargets[i].y=(dy/d)*k*1.9;
+  }
+}
+function resetEyes(){for(const e of eyeTargets){e.x=0;e.y=0}}
+function jawLevel(){
+  if(!analyser||!analyser.getByteTimeDomainData)return 0;
+  if(!mouthBuf||mouthBuf.length!==analyser.fftSize)mouthBuf=new Uint8Array(analyser.fftSize);
+  analyser.getByteTimeDomainData(mouthBuf);
+  let sum=0;
+  for(let i=0;i<mouthBuf.length;i++){const v=(mouthBuf[i]-128)/128;sum+=v*v}
+  return Math.sqrt(sum/mouthBuf.length);
+}
+function stageFrame(){
+  rafId=0;
+  if(!stageOn)return;
+  if(playing&&analyser){
+    const lvl=jawLevel();
+    const shape=lvl<.018?"closed":lvl<.07?"small":"wide";
+    if(stageWrap.dataset.mouth!==shape)stageWrap.dataset.mouth=shape;
+  }
+  for(let i=0;i<eyeEls.length;i++){
+    const cur=eyeNow[i], tgt=eyeTargets[i];
+    const dx=tgt.x-cur.x, dy=tgt.y-cur.y;
+    if(Math.abs(dx)>.02||Math.abs(dy)>.02){
+      cur.x+=dx*.2; cur.y+=dy*.2;
+      eyeEls[i].style.transform=`translate(${cur.x.toFixed(2)}px,${cur.y.toFixed(2)}px)`;
+    }
+  }
+  if(!reduceMotion.matches){
+    const tx=tiltTX-tiltX, ty=tiltTY-tiltY;
+    if(Math.abs(tx)>.01||Math.abs(ty)>.01){
+      tiltX+=tx*.12; tiltY+=ty*.12;
+      stageTilt.style.transform=`rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translateZ(0)`;
+    }
+  }
+  rafId=requestAnimationFrame(stageFrame);
+}
+function startStage(){if(!stageOn||rafId)return;rafId=requestAnimationFrame(stageFrame)}
+function updateStageOn(){
+  const vis=stageVisible&&!document.hidden;
+  if(vis===stageOn)return;
+  stageOn=vis;
+  stageWrap.dataset.on=stageOn?"1":"0";
+  if(stageOn){startStage()}
+  else{
+    if(rafId){cancelAnimationFrame(rafId);rafId=0}
+    if(pointerRaf){cancelAnimationFrame(pointerRaf);pointerRaf=0}
+  }
+}
+function onPointerMove(e){
+  if(!stageOn)return;
+  hasPointer=true;
+  lastPX=e.clientX; lastPY=e.clientY;
+  if(pointerRaf)return;
+  pointerRaf=requestAnimationFrame(()=>{
+    pointerRaf=0;
+    if(!stageOn||!hasPointer)return;
+    const r=stageWrap.getBoundingClientRect();
+    if(!r.width||!r.height)return;
+    const nx=Math.max(-1,Math.min(1,(lastPX-(r.left+r.width/2))/(r.width/2)));
+    const ny=Math.max(-1,Math.min(1,(lastPY-(r.top+r.height/2))/(r.height/2)));
+    setEyeTargets(lastPX,lastPY);
+    if(!reduceMotion.matches){tiltTX=-ny*2.4;tiltTY=nx*3.0}
+    stageWrap.style.setProperty("--tx",(-nx*7).toFixed(2));
+    stageWrap.style.setProperty("--ty",(-ny*5).toFixed(2));
+  });
+}
+function clearPointer(){
+  hasPointer=false;
+  resetEyes();
+  tiltTX=0; tiltTY=0;
+  stageWrap.style.setProperty("--tx","0");
+  stageWrap.style.setProperty("--ty","0");
+}
+window.addEventListener("pointermove",onPointerMove,{passive:true});
+document.addEventListener("pointerleave",clearPointer);
+window.addEventListener("blur",clearPointer);
+document.addEventListener("visibilitychange",updateStageOn);
+if("IntersectionObserver"in window){
+  stageVisible=false;
+  const io=new IntersectionObserver(entries=>{
+    stageVisible=entries.some(en=>en.isIntersecting);
+    updateStageOn();
+  },{threshold:.05});
+  io.observe(stageWrap);
+}else updateStageOn();
+if(cutToggle)cutToggle.addEventListener("click",()=>{
+  cutsceneOn=!cutsceneOn;
+  try{localStorage.tenaliCutscene=cutsceneOn?"1":"0"}catch{}
+  updateCutToggle();
+  applyCamera();
+});
+
+/* ---------- Rendering ---------- */
+function chipHTML(tr){
+  const pair=oathPair(tr);
+  const langTxt=pair?`${pair[0]} → ${pair[1]}`:tr.lang;
+  return `${esc(tr.id)} ${badgeHTML(tr.ruling)} <small>${esc(langTxt)}</small>${votes[tr.id]?" ✓":""}`;
+}
+function ledgerHTML(tr){
+  const steps=tr.steps.map(s=>`<p><b>${esc(s.label)}</b><br>${
+    s.original?esc(t("original"))+": "+esc(s.original)+"<br>":""
+  }${esc(t("sent"))}: <span dir="auto">${esc(s.sent)}</span><br>${esc(t("heard"))}: <span dir="auto">${esc(s.heard)}</span></p>`).join("");
+  const lost=tr.ruling==="SUSPECT"&&tr.lost_at?` (${esc(t("lostAt"))}: ${esc(tr.lost_at)})`:"";
+  const flag=`<p>${esc(t("machineFlag"))}: <b>${esc(tr.ruling)}</b>${lost}. ${esc(t("flagNotProof"))}</p>`;
+  const ear=`<p>${esc(t("earCheck"))}: ${esc(tr.human||t("notDone"))}</p>`;
+  let prism;
+  if(tr.prism!=null){
+    const fine=Number(tr.prism)>=.5;
+    prism=`<div class="prism"><h4>${esc(t("prismLabel"))}</h4><p>${esc(fine?t("prismFine"):t("prismDoubt"))}</p><p><small>${esc(t("prismLow"))}: ${Number(tr.prism).toFixed(2)}</small></p></div>`;
+  }else{
+    prism=`<div class="prism"><h4>${esc(t("prismLabel"))}</h4><p>${esc(t("prismNone"))}</p></div>`;
+  }
+  return `<div class="ledger">${steps}${flag}${ear}</div>${prism}`;
+}
+function cardHTML(tr){
+  const v=votes[tr.id];
+  const revealed=isRevealed(tr);
+  const pair=oathPair(tr);
+  const langTxt=pair?`${tr.lang} (${pair[0]} → ${pair[1]})`:tr.lang;
+  const steps=tr.steps.map((s,i)=>`<li class="step" data-s="${i}">
+    <button type="button" class="step-play" data-s="${i}" aria-label="${esc(t("stepsTitle"))}: ${esc(s.label)}">▶</button>
+    <span class="step-label">${esc(s.label)}</span>
+    <span class="step-state"></span>
+  </li>`).join("");
+  return `<article class="trial-card" id="trialCard">
+    <div class="trial-head">
+      <h3>${esc(tr.id)}</h3>
+      ${badgeHTML(tr.ruling)}
+      <span class="badge">${esc(langTxt)}</span>
+    </div>
+    <p><b>${esc(t("crux"))}</b> ${esc(tr.crux||"")}</p>
+    <p class="hint">${esc(t("listenHint"))}</p>
+    <h4>${esc(t("stepsTitle"))}</h4>
+    <div class="playbar">
+      <button type="button" id="playMerged" aria-pressed="false">▶ ${esc(t("playMerged"))}</button>
+      <span class="np" id="np" aria-live="polite"></span>
+    </div>
+    <ol class="steps">${steps}</ol>
+    <h4>${esc(t("rulingTitle"))}</h4>
+    <div class="row ruling">
+      ${Object.keys(RULING_KEYS).map(k=>`<button type="button" data-v="${k}" aria-pressed="${v===k}">${esc(t(RULING_KEYS[k]))}</button>`).join("")}
+    </div>
+    <div class="row"><button type="button" id="reveal" ${revealed?"hidden":""}>${esc(t("reveal"))}</button></div>
+    <div id="ledgerWrap" ${revealed?"":"hidden"}>${revealed?ledgerHTML(tr):""}</div>
+  </article>`;
+}
+function updateTally(){
+  const vis=visibleTrials();
+  const k=vis.filter(x=>votes[x.id]).length;
+  $("#tally").textContent=t("tally",{k,n:vis.length});
+}
+function renderSections(){
+  const vis=visibleTrials();
+  if(!allTrials.length){
+    sectionsEl.innerHTML=`<p class="empty">${esc(t("emptyFile"))}</p>`;
+    updateTally(); return;
+  }
+  if(!vis.length){
+    sectionsEl.innerHTML=`<p class="empty">${esc(t("empty"))}</p>`;
+    updateTally(); setBaseMode("idle"); return;
+  }
+  if(!currentId||!vis.some(x=>x.id===currentId))currentId=vis[0].id;
+  let html="";
+  for(const [type,key] of SECTION_ORDER){
+    const list=vis.filter(x=>x.type===type);
+    if(!list.length)continue;
+    const kept=list.filter(x=>x.ruling==="KEPT").length;
+    const suspect=list.length-kept;
+    const active=list.some(x=>x.id===currentId);
+    html+=`<section class="sec" data-type="${type}">
+      <div class="sec-head">
+        <h2>${esc(t(key))} <span class="count">${list.length}</span></h2>
+        <span class="badge kept">KEPT ${kept}</span>
+        <span class="badge suspect">SUSPECT ${suspect}</span>
+      </div>
+      <div class="chips">
+        ${list.map(x=>`<button type="button" class="trial-chip" data-trial="${esc(x.id)}" aria-pressed="${x.id===currentId}">${chipHTML(x)}</button>`).join("")}
+      </div>
+      ${active?cardHTML(currentTrial()):""}
+    </section>`;
+  }
+  sectionsEl.innerHTML=html;
+  const tr=currentTrial();
+  if(tr){
+    const rev=isRevealed(tr);
+    baseMode=votes[tr.id]?"ruled":(rev?"reveal":"idle");
+    setPlaying(false);
+    applyStage();
+  }
+  updateTally();
+  refreshPlayUI();
+}
+function updateChip(tr){
+  const b=sectionsEl.querySelector(`[data-trial="${CSS.escape(tr.id)}"]`);
+  if(b)b.innerHTML=chipHTML(tr);
+}
+function updateCardForRuling(tr){
+  const v=votes[tr.id];
+  document.querySelectorAll("#sections .ruling button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
+  const wrap=$("#ledgerWrap"), rev=$("#reveal");
+  if(rev)rev.hidden=true;
+  if(wrap){wrap.hidden=false;wrap.innerHTML=ledgerHTML(tr)}
+}
+
+/* ---------- Actions ---------- */
+function selectTrial(id){
+  if(id===currentId)return;
+  stopPlayback(); notice("");
+  currentId=id;
+  renderSections();
+  const card=document.getElementById("trialCard");
+  if(card&&card.scrollIntoView)card.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function revealLedger(){
+  const tr=currentTrial(); if(!tr)return;
+  revealedSet.add(tr.id);
+  const wrap=$("#ledgerWrap"), rev=$("#reveal");
+  if(rev)rev.hidden=true;
+  if(wrap){wrap.hidden=false;wrap.innerHTML=ledgerHTML(tr)}
+  if(!votes[tr.id])setBaseMode("reveal");
+}
+function castRuling(v){
+  const tr=currentTrial(); if(!tr||!RULING_KEYS[v])return;
+  votes[tr.id]=v;
+  details[tr.id]={ruling:v,ruling_label:RULING_EN[v],lang:tr.lang,type:tr.type,judged_at:new Date().toISOString()};
+  revealedSet.add(tr.id);
+  saveVotes();
+  updateChip(tr);
+  updateTally();
+  updateCardForRuling(tr);
+  if(!playing)setBaseMode("ruled"); else {baseMode="ruled";applyStage()}
+}
+function exportRulings(){
+  const rows=allTrials.filter(tr=>votes[tr.id]).map(tr=>{
+    const d=details[tr.id]||{};
+    return {
+      trial_id:tr.id,
+      type:tr.type,
+      lang:tr.lang,
+      ruling:votes[tr.id],
+      ruling_label:RULING_EN[votes[tr.id]]||votes[tr.id],
+      judged_at:d.judged_at||null,
+      machine_flag:tr.ruling,
+      prism:tr.prism==null?null:Number(tr.prism)
+    };
+  });
+  const payload={
+    exported_at:new Date().toISOString(),
+    source:"Tenali Raman’s Court (web/index.html) + Raw Ledger (web/trials.html)",
+    note:"Human rulings are saved locally (localStorage + this JSON export). They do NOT overwrite the machine flags in web/trials.json.",
+    machine_flags_file:"web/trials.json",
+    total_rulings:rows.length,
+    rulings:rows
+  };
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="tenali-rulings-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  notice(t("exportDone",{n:rows.length}));
+}
+
+/* ---------- Events ---------- */
+sectionsEl.addEventListener("click",e=>{
+  const btn=e.target.closest("button"); if(!btn)return;
+  if(btn.dataset.trial){selectTrial(btn.dataset.trial);return}
+  if(btn.classList.contains("step-play")){playStep(+btn.dataset.s);return}
+  if(btn.id==="playMerged"){
+    if(mergedActive||stepAudio!==null){stopPlayback();notice("")}
+    else playMerged();
+    return;
+  }
+  if(btn.dataset.v){castRuling(btn.dataset.v);return}
+  if(btn.id==="reveal"){revealLedger();return}
+});
+$("#langSel").addEventListener("change",e=>{
+  lang=e.target.value;
+  uiLang=lang==="all"?"en-IN":(I18N[lang]?lang:"en-IN");
+  stopPlayback(); notice("");
+  currentId=null;
+  applyChrome();
+  renderSections();
+});
+$("#crossOath").addEventListener("change",e=>{
+  crossOn=e.target.checked;
+  stopPlayback(); notice("");
+  renderSections();
+});
+$("#exportBtn").addEventListener("click",exportRulings);
+
+/* ---------- Boot ---------- */
+applyChrome();
+function showLoadFail(err){
+  allTrials=[];
+  console.error("tenali: could not load trials.json:", err);
+  sectionsEl.innerHTML=`<p class="empty">${esc(t("loadFail"))}</p>`;
+}
+function showRenderFail(err){
+  console.error("tenali: trials.json loaded, but rendering failed:", err);
+  sectionsEl.innerHTML=`<p class="empty">${esc(t("renderFail"))}</p>`;
+}
+function onTrialsLoaded(d){
+  allTrials=d.filter(tr=>tr&&typeof tr==="object"&&tr.id).map(tr=>({...tr,steps:Array.isArray(tr.steps)?tr.steps:[]}));
+  if(!allTrials.length){
+    sectionsEl.innerHTML=`<p class="empty">${esc(t("emptyFile"))}</p>`;
+    updateTally(); return;
+  }
+  renderSections();
+}
+fetch("trials.json",{cache:"no-cache"}).then(r=>{
+  if(!r.ok)throw new Error("HTTP "+r.status+" "+r.statusText+" for trials.json");
+  return r.text();
+}).then(txt=>{
+  let d;
+  try{d=JSON.parse(String(txt).replace(/^\uFEFF/,""))}
+  catch(err){showLoadFail(new Error("trials.json is not valid JSON: "+err.message));return}
+  if(!Array.isArray(d)){showLoadFail(new Error("trials.json must be a JSON array, got "+(d===null?"null":typeof d)));return}
+  onTrialsLoaded(d);
+},err=>showLoadFail(err)).catch(err=>showRenderFail(err));
+if("serviceWorker"in navigator){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js").catch(err=>console.warn("tenali: service worker not registered:",err));
+  });
+}
 </script>
+</body>
+</html>
