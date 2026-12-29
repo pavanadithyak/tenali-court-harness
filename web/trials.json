@@ -6,7 +6,7 @@
   "crux": "morning or night",
   "ruling": "KEPT",
   "lost_at": "",
-  "human": null,
+  "human": "SOUNDED_RIGHT",
   "prism": 0.7676422595977783,
   "steps": [
    {
@@ -32,7 +32,7 @@
   "crux": "the amount",
   "ruling": "KEPT",
   "lost_at": "",
-  "human": null,
+  "human": "SOUNDED_RIGHT",
   "prism": 0.9555277824401855,
   "steps": [
    {
@@ -58,7 +58,7 @@
   "crux": "whether the OTP may be shared",
   "ruling": "KEPT",
   "lost_at": "",
-  "human": null,
+  "human": "SOUNDED_RIGHT",
   "prism": 0.9603170156478882,
   "steps": [
    {
@@ -84,7 +84,7 @@
   "crux": "morning or night",
   "ruling": "SUSPECT",
   "lost_at": "",
-  "human": null,
+  "human": "BUG_SPEAKER",
   "prism": 0.03417136147618294,
   "steps": [
    {
@@ -110,7 +110,7 @@
   "crux": "morning or night",
   "ruling": "SUSPECT",
   "lost_at": "",
-  "human": null,
+  "human": "BUG_SPEAKER",
   "prism": 0.054276611655950546,
   "steps": [
    {
@@ -136,7 +136,7 @@
   "crux": "morning or night",
   "ruling": "SUSPECT",
   "lost_at": "",
-  "human": null,
+  "human": "BUG_SPEAKER",
   "prism": 0.05499260127544403,
   "steps": [
    {
@@ -162,7 +162,7 @@
   "crux": "amount, date and reference",
   "ruling": "KEPT",
   "lost_at": "",
-  "human": null,
+  "human": "SOUNDED_RIGHT",
   "prism": 0.9696783423423767,
   "steps": [
    {
@@ -195,7 +195,7 @@
   "crux": "train number and new time",
   "ruling": "SUSPECT",
   "lost_at": "round 1",
-  "human": null,
+  "human": "BUG_SPEAKER",
   "prism": 0.029438618570566177,
   "steps": [
    {
@@ -214,7 +214,7 @@
   "crux": "the OTP",
   "ruling": "KEPT",
   "lost_at": "",
-  "human": null,
+  "human": "SOUNDED_RIGHT",
   "prism": 0.9765080213546753,
   "steps": [
    {
@@ -261,7 +261,7 @@
   "crux": "amount and date",
   "ruling": "KEPT",
   "lost_at": "",
-  "human": null,
+  "human": "SOUNDED_RIGHT",
   "prism": 0.9746344089508057,
   "steps": [
    {
@@ -308,7 +308,7 @@
   "crux": "the dose and time",
   "ruling": "SUSPECT",
   "lost_at": "speaker or listener",
-  "human": null,
+  "human": "UNSURE",
   "prism": 0.06663227081298828,
   "steps": [
    {
@@ -327,7 +327,7 @@
   "crux": "the amount and date",
   "ruling": "KEPT",
   "lost_at": "",
-  "human": null,
+  "human": "SOUNDED_RIGHT",
   "prism": 0.974474310874939,
   "steps": [
    {
