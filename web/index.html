@@ -16,36 +16,40 @@ h2{font:400 22px "Yatra One",serif;margin:0 0 6px}
 h3{font-size:15px;margin:16px 0 4px;color:#8a2a22}
 h4{font-size:14px;margin:14px 0 4px;color:#8a2a22}
 p{margin:4px 0}
-button,select{font:inherit;border-radius:8px;border:2px solid #2b2420;background:none;color:inherit;padding:8px 12px}
+button,select{font:inherit;border-radius:8px;border:2px solid #2b2420;background:none;color:inherit;padding:8px 12px;min-height:44px}
 button{cursor:pointer}
 button[aria-pressed=true]{background:#f2b42c;color:#2b2420;font-weight:700}
-a{color:#8a2a22}
+a{color:#8a2a22;display:inline-flex;align-items:center;min-height:44px}
+select{max-width:100%}
 :focus-visible{outline:3px solid #3b5bb5;outline-offset:2px}
 .top{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;justify-content:space-between}
 .top-actions{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:6px}
-.pill{display:inline-block;border:2px solid #2b2420;border-radius:99px;padding:7px 12px;text-decoration:none;background:#fffdf6;font-size:14px}
+.pill{display:inline-flex;align-items:center;min-height:44px;border:2px solid #2b2420;border-radius:99px;padding:7px 12px;text-decoration:none;background:#fffdf6;font-size:14px}
 .banner{background:#fffdf6;border-top:8px double #b0342b;border-radius:4px 4px 18px 18px;padding:14px 16px;margin-top:12px}
 .banner ol{margin:6px 0 8px;padding-left:22px}
 .banner li{margin:2px 0}
+.banner summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:400 22px "Yatra One",serif;color:#8a2a22}
+.banner[open] summary{margin-bottom:4px}
 .note{font-size:14px;background:#fff3d1;border-left:5px solid #f2b42c;padding:6px 10px;border-radius:4px}
 .controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:12px}
 .controls label{font-weight:700}
 .controls select{background:#fffdf6}
 .check{display:flex;gap:6px;align-items:center;font-weight:400!important;font-size:14px}
 .check input{width:18px;height:18px;accent-color:#8a2a22}
+.list-controls{margin:8px 2px 0}
 #stageWrap{position:relative;margin-top:12px;background:#fffdf6;border:2px solid #2b2420;border-radius:18px;overflow:hidden;perspective:1100px}
-.stage-tilt{transform-style:preserve-3d;transition:transform .28s ease-out;will-change:transform}
-.stage-scene{transform-origin:50% 50%;transform:scale(1);transition:transform .95s cubic-bezier(.22,.75,.25,1),transform-origin .95s cubic-bezier(.22,.75,.25,1);will-change:transform}
+.stage-tilt{position:relative;width:100%;aspect-ratio:920/840;max-height:clamp(170px,26vh,200px);transform-style:preserve-3d;transition:transform .28s ease-out;will-change:transform}
+.stage-scene{position:absolute;inset:0;transform-origin:50% 50%;transform:scale(1);transition:transform .95s cubic-bezier(.22,.75,.25,1),transform-origin .95s cubic-bezier(.22,.75,.25,1);will-change:transform}
 #stageWrap[data-cam=tenali] .stage-scene{transform:scale(1.4);transform-origin:50% 62%}
 #stageWrap[data-cam=listen] .stage-scene{transform:scale(1.14);transform-origin:43% 72%}
 #stageWrap[data-cam=raya] .stage-scene{transform:scale(1.4);transform-origin:50% 12%}
-.stage-ui{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:10px;pointer-events:none}
+.stage-ui{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:8px 10px 42px;pointer-events:none}
 .stage-ui>*{pointer-events:auto}
 #cutToggle{align-self:flex-end;font-size:13px;font-weight:700;padding:6px 12px;border-radius:99px;background:#fffdf6;box-shadow:0 2px 0 #2b2420}
 #cutToggle[aria-pressed=true]{background:#f2b42c}
 .stage-prompt{margin:0;background:#2b2420;color:#fff8e8;border-radius:99px;padding:6px 14px;font-size:14px;font-weight:700;text-align:center;max-width:92%;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}
 .stage-prompt.show{opacity:1;transform:none}
-#stageWrap svg{display:block;width:100%;height:auto}
+#stageWrap svg{display:block;width:100%;height:100%}
 .lbl rect{fill:#fffdf6;stroke:#2b2420;stroke-width:2}
 .lbl text{font-family:"Noto Sans","Noto Sans Devanagari","Noto Sans Bengali","Noto Sans Gujarati","Noto Sans Tamil",sans-serif}
 .lbl .nm{font-weight:700;font-size:19px;fill:#2b2420}
@@ -58,8 +62,32 @@ a{color:#8a2a22}
 #stageWrap[data-mouth=wide] .tenali .mouth{transform:scaleY(1.08) scaleX(1.05)}
 #stageWrap[data-mouth=smirk] .tenali .mouth{transform:translateY(-1px) scaleY(.32) scaleX(1.2)}
 #stageWrap[data-on="0"] *{animation-play-state:paused!important}
-.lbl{transform:translate(calc(var(--tx,0)*1px),calc(var(--ty,0)*1px));transition:transform .25s ease-out}
+.lbl{display:none;transform:translate(calc(var(--tx,0)*1px),calc(var(--ty,0)*1px));transition:transform .25s ease-out}
 .waves{opacity:.15}
+.cast{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;padding:6px 8px;border-top:2px solid #2b2420;background:#fffdf6;font-size:13px;line-height:1.3}
+.cast>span{white-space:nowrap}
+.cast .cn{font-weight:700;font-size:13px}
+.cast .cr{font-size:11px;color:#5a4a3f}
+@media(max-width:600px){
+  .cast{justify-content:space-between;gap:2px 8px;padding:5px 8px}
+  .cast .cr{display:none}
+  .stage-ui{padding-bottom:58px}
+  body{padding:12px 12px 50px}
+  .top p{font-size:14px;line-height:1.4}
+  .banner{padding:2px 10px}
+  .banner summary{font-size:20px}
+}
+@media(min-width:601px) and (max-width:759px){
+  #stageTilt{max-height:clamp(200px,calc(100vh - 430px),320px)}
+}
+@media(min-width:760px){
+  main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:20px;align-items:start;max-width:1080px}
+  main>header,main>.banner,main>.controls,main>#tally,main>#status,main>.list-controls,main>#sections{grid-column:1/-1}
+  #stageWrap{grid-column:1;justify-self:center;width:100%;max-width:calc(clamp(220px,calc(100vh - 340px),560px) * 1.095)}
+  #caseSlot{grid-column:2;margin-top:12px}
+  #caseSlot .trial-card{margin-top:0}
+  #stageTilt{max-height:clamp(220px,calc(100vh - 340px),560px)}
+}
 #stageWrap[data-mode=playing] .tenali{animation:talk .5s ease-in-out infinite alternate}
 #stageWrap[data-mode=playing] .waves{animation:hear .7s ease-in-out infinite alternate}
 .smirk .tenali,#stageWrap[data-mode=reveal] .tenali{transform:rotate(-7deg)}
@@ -73,24 +101,30 @@ a{color:#8a2a22}
 #tally{font-size:14px;margin:10px 2px 0}
 .sec{margin-top:18px}
 .sec-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sec-flags{display:inline-flex;flex-wrap:wrap;gap:6px}
 .sec-head h2{margin:0}
 .count{font:700 13px "Noto Sans",sans-serif;background:#2b2420;color:#fff8e8;border-radius:99px;padding:1px 9px;vertical-align:middle}
 .badge{font:700 11px "Noto Sans",sans-serif;letter-spacing:.03em;border-radius:99px;padding:2px 8px;border:2px solid #2b2420;white-space:nowrap}
 .badge.kept{background:#d9f2e6;border-color:#2f8f74}
 .badge.suspect{background:#ffe0d6;border-color:#b0342b}
+.flag-by{font-size:13px;font-weight:700;color:#8a2a22}
+#cardFlags{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.trial-chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:6px 10px;background:#fffdf6;white-space:normal;text-align:left}
+.trial-chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:6px 10px;background:#fffdf6;white-space:normal;text-align:left;min-height:44px;max-width:100%}
 .trial-chip small{opacity:.75}
 .trial-card{background:#fffdf6;border-radius:4px 4px 24px 24px;border-top:8px double #b0342b;padding:16px;margin-top:10px;overflow-wrap:anywhere}
 .trial-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.trial-head h3{margin:0;font-size:18px}
+.trial-head h3{margin:0;font-size:18px;overflow-wrap:anywhere;min-width:0}
 .hint{font-size:14px;opacity:.85}
 .playbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .playbar .np{font-size:13px;opacity:.8}
+.play-btn{font-weight:700;font-size:17px;min-height:48px;background:#f2b42c;color:#2b2420}
 .steps{list-style:none;padding:0;margin:6px 0}
+.steps-box{margin-top:10px}
+.steps-box summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:#8a2a22}
 .step{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:10px;border:2px solid transparent}
 .step.active{background:#ffe9a8;border-color:#b0342b;font-weight:700}
-.step-play{padding:4px 12px;border-radius:99px}
+.step-play{padding:4px 12px;border-radius:99px;min-width:44px;min-height:44px;flex:0 0 auto}
 .step-state{font-size:12px;margin-left:auto;opacity:.7}
 .fail{font-size:13px;color:#8a2a22}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
@@ -113,8 +147,8 @@ a{color:#8a2a22}
   </div>
 </header>
 
-<section class="banner" aria-labelledby="howTitle">
-  <h2 id="howTitle" data-i18n="howTitle">How to Play</h2>
+<details class="banner" id="howBox">
+  <summary data-i18n="howTitle">How to Play</summary>
   <ol>
     <li data-i18n="s1"></li>
     <li data-i18n="s2"></li>
@@ -123,7 +157,7 @@ a{color:#8a2a22}
     <li data-i18n="s5"></li>
   </ol>
   <p class="note" data-i18n="note"></p>
-</section>
+</details>
 
 <section class="controls" aria-label="Language">
   <label for="langSel" data-i18n="langLabel">Language</label>
@@ -135,13 +169,12 @@ a{color:#8a2a22}
     <option value="gu-IN">ગુજરાતી (gu-IN)</option>
     <option value="ta-IN">தமிழ் (ta-IN)</option>
   </select>
-  <label class="check"><input type="checkbox" id="crossOath" checked> <span data-i18n="crossOath"></span></label>
 </section>
 
 <div id="stageWrap" data-mode="idle" data-cam="wide" data-mouth="closed" data-on="1">
   <div id="stageTilt" class="stage-tilt">
     <div id="stageScene" class="stage-scene">
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="40 75 920 840" width="100%" role="img" aria-label="Darbar courtroom: Raya (YOU) presides on the throne, Chitragupta keeps the ledger at left, Tenali Raman argues at the center lectern, Tathacharya keeps the Prism score at right, Shravan listens at lower left">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="40 45 920 840" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Darbar courtroom: Raya (YOU) presides on the throne, Chitragupta keeps the ledger at left, Tenali Raman argues at the center lectern, Tathacharya keeps the Prism score at right, Shravan listens at lower left">
 <defs><linearGradient id="g" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#ffe7a3"/><stop offset=".55" stop-color="#fff3d1"/><stop offset="1" stop-color="#fbf7ec"/></linearGradient>
 <radialGradient id="r"><stop stop-color="#ffd35c" stop-opacity=".55"/><stop offset="1" stop-color="#ffd35c" stop-opacity="0"/></radialGradient>
 <filter id="n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs>
@@ -150,14 +183,23 @@ a{color:#8a2a22}
 <g fill="none" stroke="#2b2420" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M400 250V118Q400 96 500 96T600 118V250"/><path d="M418 250V128Q500 108 582 128V250" stroke-width="1.4"/><path d="M340 300H660L678 316H322Z"/><path d="M322 316V421H678V316"/><path d="M336 330H664V407H336Z" stroke-width="1.4"/><path d="M318 421H250V350H322M682 421H750V350H678" stroke-width="1.8"/><path d="M170 440L60 1150M830 440L940 1150M170 440H300M700 440H830" stroke-width="1.8"/><path d="M165 600H335L347 618H153Z"/><path d="M153 618V706H347V618"/><path d="M167 632H333V692H167Z" stroke-width="1.4"/><path d="M680 640H830L844 658H666Z"/><path d="M666 658V678H844V658"/><path d="M680 672H830V664H680Z" stroke-width="1.4"/><path d="M674 678V745M836 678V745"/><path d="M356 700H644L724 915H276Z" fill="#f2b42c" fill-opacity=".3" stroke="#b0342b" stroke-width="2" stroke-dasharray="12 7"/><path d="M382 726H618L672 884H328Z" fill="none" stroke="#b0342b" stroke-width="1.4" opacity=".75"/><g transform="translate(0 -30)"><path d="M448 672H552L538 690H462ZM462 690L474 800H526L538 690M446 800H554"/></g></g><g></g><g class="bot raya"><g class="you-badge"><rect x="460" y="100" width="80" height="32" rx="16" fill="#2b2420"/><text id="youTag" x="500" y="122" text-anchor="middle" font-size="16" font-weight="700" fill="#fff8e8" font-family="Noto Sans,sans-serif" letter-spacing=".06em">YOU</text></g><g transform="translate(500 232) scale(1.12)"><path d="M66.0 0.0Q76.5 20.5 57.2 33.0Q56.0 56.0 33.0 57.2Q20.5 76.5 0.0 66.0Q-20.5 76.5 -33.0 57.2Q-56.0 56.0 -57.2 33.0Q-76.5 20.5 -66.0 0.0Q-76.5 -20.5 -57.2 -33.0Q-56.0 -56.0 -33.0 -57.2Q-20.5 -76.5 -0.0 -66.0Q20.5 -76.5 33.0 -57.2Q56.0 -56.0 57.2 -33.0Q76.5 -20.5 66.0 0.0Z" fill="#f2b42c"/><g class="eyes" fill="#2b2420"><ellipse cx="-17" cy="-6" rx="5.5" ry="7"/><ellipse cx="17" cy="-6" rx="5.5" ry="7"/></g><path d="M-15 17Q0 27 15 17" stroke="#2b2420" stroke-width="4" fill="none" stroke-linecap="round"/><g class="turban"><path d="M-34 -48Q-36 -82 0 -84Q36 -82 34 -48Q0 -61 -34 -48Z" fill="#c8472f"/><path d="M-30 -58Q0 -80 28 -68" fill="none" stroke="#fff8e8" stroke-width="3" opacity=".65"/><circle cy="-70" r="6" fill="#fff8e8"/></g></g></g><g class="bot chitra"><g transform="translate(225 548) scale(0.95)"><path d="M60.0 0.0Q71.0 29.4 42.4 42.4Q29.4 71.0 0.0 60.0Q-29.4 71.0 -42.4 42.4Q-71.0 29.4 -60.0 0.0Q-71.0 -29.4 -42.4 -42.4Q-29.4 -71.0 -0.0 -60.0Q29.4 -71.0 42.4 -42.4Q71.0 -29.4 60.0 0.0Z" fill="#8c63c4"/><g class="eyes" fill="#2b2420"><ellipse cx="-12" cy="0" rx="5.5" ry="7"/><ellipse cx="22" cy="0" rx="5.5" ry="7"/></g><path d="M-6 22Q4 29 15 20" stroke="#2b2420" stroke-width="4" fill="none" stroke-linecap="round"/><g class="turban"><path d="M-34 -44Q-36 -78 0 -80Q36 -78 34 -44Q0 -57 -34 -44Z" fill="#2f8f74"/><path d="M-30 -54Q0 -76 28 -64" fill="none" stroke="#fff8e8" stroke-width="3" opacity=".65"/><circle cy="-66" r="6" fill="#fff8e8"/></g></g><g transform="translate(285 590) rotate(-9)"><path d="M-34 -22H-8L0 -14H36V22H-34Z" fill="#f6d98a" stroke="#2b2420" stroke-width="2.4"/><path d="M-22 -2H22M-22 9H10" stroke="#2b2420" stroke-width="2"/><circle cx="-36" cy="6" r="11" fill="#8c63c4"/></g></g><g class="bot tenali"><g transform="translate(500 548)"><path d="M-52 14Q-96 4 -104 -42" fill="none" stroke="#ee6a55" stroke-width="17" stroke-linecap="round"/><path d="M52 18Q92 30 116 4" fill="none" stroke="#ee6a55" stroke-width="17" stroke-linecap="round"/></g><g transform="translate(500 548) scale(1.12)"><path d="M62.0 0.0Q74.9 24.3 50.2 36.4Q46.3 63.7 19.2 59.0Q0.0 78.7 -19.2 59.0Q-46.3 63.7 -50.2 36.4Q-74.9 24.3 -62.0 0.0Q-74.9 -24.3 -50.2 -36.4Q-46.3 -63.7 -19.2 -59.0Q-0.0 -78.7 19.2 -59.0Q46.3 -63.7 50.2 -36.4Q74.9 -24.3 62.0 0.0Z" fill="#ee6a55"/><g class="eyes" fill="#2b2420"><ellipse cx="-17" cy="-8" rx="5.5" ry="7"/><ellipse cx="17" cy="-8" rx="5.5" ry="7"/></g><path d="M-30 -24L-10 -30M10 -30L30 -24" stroke="#2b2420" stroke-width="4" fill="none" stroke-linecap="round"/><path class="mouth" d="M-17 12Q0 8 17 12Q13 36 0 36T-17 12Z" fill="#2b2420"/><g class="turban"><path d="M-34 -46Q-36 -80 0 -82Q36 -80 34 -46Q0 -59 -34 -46Z" fill="#3b5bb5"/><path d="M-30 -56Q0 -78 28 -66" fill="none" stroke="#fff8e8" stroke-width="3" opacity=".65"/><circle cy="-68" r="6" fill="#fff8e8"/></g></g><path d="M376 458l-16-12M392 440l-6-18M640 514l20-9M638 538l22 3" stroke="#2b2420" stroke-width="4" fill="none" stroke-linecap="round"/><g class="waves" stroke="#2b2420" stroke-width="3.4" fill="none" stroke-linecap="round"><path d="M578 580q10 20 0 40"/><path d="M594 570q16 30 0 60"/></g></g><g class="bot tatha"><g transform="translate(752 585) scale(0.95)"><path d="M60.0 0.0Q71.0 29.4 42.4 42.4Q29.4 71.0 0.0 60.0Q-29.4 71.0 -42.4 42.4Q-71.0 29.4 -60.0 0.0Q-71.0 -29.4 -42.4 -42.4Q-29.4 -71.0 -0.0 -60.0Q29.4 -71.0 42.4 -42.4Q71.0 -29.4 60.0 0.0Z" fill="#3b5bb5"/><g class="eyes" fill="#2b2420"><ellipse cx="-17" cy="-6" rx="5.5" ry="7"/><ellipse cx="17" cy="-6" rx="5.5" ry="7"/></g><path d="M-30 -24L-10 -30M10 -30L30 -24" stroke="#2b2420" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-16 18Q0 28 16 16" stroke="#2b2420" stroke-width="4" fill="none" stroke-linecap="round"/><g class="turban"><path d="M-34 -44Q-36 -78 0 -80Q36 -78 34 -44Q0 -57 -34 -44Z" fill="#f2b42c"/><path d="M-30 -54Q0 -76 28 -64" fill="none" stroke="#fff8e8" stroke-width="3" opacity=".65"/><circle cy="-66" r="6" fill="#fff8e8"/></g></g></g><g class="bot shravan"><g transform="translate(150 790) scale(0.7)"><path d="M0-62C46-62 64-26 62 16S38 62 0 62-60 52-62 16-46-62 0-62Z" fill="#35a99a"/><g class="eyes" fill="#2b2420"><ellipse cx="-23" cy="-6" rx="5.5" ry="7"/><ellipse cx="11" cy="-6" rx="5.5" ry="7"/></g><path d="M-12 20Q-3 26 8 20" stroke="#2b2420" stroke-width="4" fill="none" stroke-linecap="round"/><g class="turban"><path d="M-34 -46Q-36 -80 0 -82Q36 -80 34 -46Q0 -59 -34 -46Z" fill="#f2b42c"/><path d="M-30 -56Q0 -78 28 -66" fill="none" stroke="#fff8e8" stroke-width="3" opacity=".65"/><circle cy="-68" r="6" fill="#fff8e8"/></g><g fill="#1f6f66"><rect x="-72" y="-14" width="17" height="42" rx="8"/><rect x="55" y="-14" width="17" height="42" rx="8"/></g></g><path class="waves" d="M206 774q12 18 0 36M220 762q18 30 0 60" stroke="#2b2420" stroke-width="4" fill="none" stroke-linecap="round"/></g><g class="lbl"><rect x="398" y="350" width="204" height="50" rx="12"/><text class="nm" x="500" y="373" text-anchor="middle" data-i18n="chRaya">Raya</text><text class="rl" x="500" y="392" text-anchor="middle" data-i18n="chRayaRole">You — the Judge</text></g><g class="lbl"><rect x="128" y="646" width="204" height="50" rx="12"/><text class="nm" x="230" y="669" text-anchor="middle" data-i18n="chChitra">Chitragupta</text><text class="rl" x="230" y="688" text-anchor="middle" data-i18n="chChitraRole">Keeper of the ledger</text></g><g class="lbl"><rect x="398" y="786" width="204" height="50" rx="12"/><text class="nm" x="500" y="809" text-anchor="middle" data-i18n="chTenali">Tenali Raman</text><text class="rl" x="500" y="828" text-anchor="middle" data-i18n="chTenaliRole">Strategist</text></g><g class="lbl"><rect x="653" y="682" width="204" height="50" rx="12"/><text class="nm" x="755" y="705" text-anchor="middle" data-i18n="chTatha">Tathacharya</text><text class="rl" x="755" y="724" text-anchor="middle" data-i18n="chTathaRole">Rival — Prism score</text></g><g class="lbl"><rect x="48" y="846" width="204" height="50" rx="12"/><text class="nm" x="150" y="869" text-anchor="middle" data-i18n="chShravan">Shravan</text><text class="rl" x="150" y="888" text-anchor="middle" data-i18n="chShravanRole">Listener — hears the alert</text></g></svg>
     </div>
   </div>
+  <div class="cast" aria-hidden="true">
+    <span><span class="cn" data-i18n="chRaya">Raya</span> <span class="cr" data-i18n="chRayaRole">You — the Judge</span></span>
+    <span><span class="cn" data-i18n="chChitra">Chitragupta</span> <span class="cr" data-i18n="chChitraRole">Keeper of the ledger</span></span>
+    <span><span class="cn" data-i18n="chTenali">Tenali Raman</span> <span class="cr" data-i18n="chTenaliRole">Strategist</span></span>
+    <span><span class="cn" data-i18n="chTatha">Tathacharya</span> <span class="cr" data-i18n="chTathaRole">Rival — Prism score</span></span>
+    <span><span class="cn" data-i18n="chShravan">Shravan</span> <span class="cr" data-i18n="chShravanRole">Listener — hears the alert</span></span>
+  </div>
   <div class="stage-ui">
     <button type="button" id="cutToggle" aria-pressed="true"><span data-i18n="cutscene">Cutscene</span>: <span id="cutState">On</span></button>
     <p class="stage-prompt" id="stagePrompt" aria-live="polite"></p>
   </div>
 </div>
 
+<div id="caseSlot"></div>
 <p id="tally" aria-live="polite"></p>
 <p id="status" role="status" aria-live="polite"></p>
+<div class="list-controls"><label class="check"><input type="checkbox" id="crossOath" checked> <span data-i18n="crossOath"></span></label></div>
 <div id="sections" aria-label="Trials"><p class="empty">Opening the court…</p></div>
 </main>
 
@@ -192,6 +234,8 @@ ledgerTitle:"Chitragupta’s ledger",
 original:"Original",sent:"Sent to the speaker",heard:"Written by Saaras",
 machineFlag:"Machine flag",lostAt:"Lost at",earCheck:"Project ear check",notDone:"not done yet",
 flagNotProof:"A flag is not proof.",
+flagByPrism:"Flagged by Prism",flagByWordCheck:"Flagged by word check",
+humanSoundedRight:"Sounded right",humanBugSpeaker:"Speaker bug",humanBugListener:"Listener bug",humanBugTranslator:"Translator bug",humanUnsure:"Not sure",
 prismLabel:"Tathacharya, fictional rival",
 prismFine:"“Flawless, your majesty!”",prismDoubt:"“Hmm. Even I have doubts.”",
 prismLow:"Sarvam Prism’s actual lowest score",
@@ -241,6 +285,8 @@ ledgerTitle:"चित्रगुप्त का बहीखाता",
 original:"मूल",sent:"स्पीकर को भेजा गया",heard:"सारस ने लिखा",
 machineFlag:"मशीन फ़्लैग",lostAt:"कहाँ छूटा",earCheck:"प्रोजेक्ट कान जाँच",notDone:"अभी नहीं हुई",
 flagNotProof:"फ़्लैग सबूत नहीं है।",
+flagByPrism:"प्रिज़्म ने फ़्लैग किया",flagByWordCheck:"शब्द जाँच ने फ़्लैग किया",
+humanSoundedRight:"सही सुनाई दिया",humanBugSpeaker:"स्पीकर में गड़बड़ी",humanBugListener:"श्रोता में गड़बड़ी",humanBugTranslator:"अनुवादक में गड़बड़ी",humanUnsure:"पक्का नहीं",
 prismLabel:"ताताचार्य, काल्पनिक प्रतिद्वंद्वी",
 prismFine:"“बिल्कुल सही, महाराज!”",prismDoubt:"“हम्म। मुझे भी शक है।”",
 prismLow:"सार्वम प्रिज़्म का असली सबसे कम स्कोर",
@@ -289,6 +335,8 @@ ledgerTitle:"চিত্রগুপ্তের খাতা",
 original:"মূল",sent:"স্পিকারে পাঠানো হয়েছে",heard:"সারাস লিখেছে",
 machineFlag:"মেশিন ফ্ল্যাগ",lostAt:"হারানোর জায়গা",earCheck:"প্রজেক্ট কান পরীক্ষা",notDone:"এখনও হয়নি",
 flagNotProof:"ফ্ল্যাগ প্রমাণ নয়।",
+flagByPrism:"প্রিজম ফ্ল্যাগ করেছে",flagByWordCheck:"শব্দ যাচাই ফ্ল্যাগ করেছে",
+humanSoundedRight:"ঠিক শোনাল",humanBugSpeaker:"স্পিকারে ত্রুটি",humanBugListener:"শ্রোতায় ত্রুটি",humanBugTranslator:"অনুবাদকে ত্রুটি",humanUnsure:"নিশ্চিত নই",
 prismLabel:"তাতাচার্য, কাল্পনিক প্রতিদ্বন্দ্বী",
 prismFine:"“নিখুঁত, মহারাজ!”",prismDoubt:"“হুম। আমারও সন্দেহ আছে।”",
 prismLow:"সার্ভাম প্রিজমের আসল সবচেয়ে কম স্কোর",
@@ -337,6 +385,8 @@ ledgerTitle:"ચિત્રગુપ્તનું ખાતું",
 original:"મૂળ",sent:"સ્પીકરને મોકલાયું",heard:"સારસે લખ્યું",
 machineFlag:"મશીન ફ્લેગ",lostAt:"ક્યાં ખોવાયું",earCheck:"પ્રોજેક્ટ કાન તપાસ",notDone:"હજી થઈ નથી",
 flagNotProof:"ફ્લેગ પુરાવો નથી.",
+flagByPrism:"પ્રિઝમે ફ્લેગ કર્યું",flagByWordCheck:"શબ્દ તપાસે ફ્લેગ કર્યું",
+humanSoundedRight:"સાચું સંભળાયું",humanBugSpeaker:"સ્પીકરમાં ભૂલ",humanBugListener:"શ્રોતામાં ભૂલ",humanBugTranslator:"અનુવાદકમાં ભૂલ",humanUnsure:"ચોક્કસ નથી",
 prismLabel:"તાતાચાર્ય, કાલ્પનિક પ્રતિસ્પર્ધી",
 prismFine:"“બિલકુલ સાચું, મહારાજ!”",prismDoubt:"“હમ્મ. મને પણ શંકા છે.”",
 prismLow:"સાર્વમ પ્રિઝમનો અસલી સૌથી નીચો સ્કોર",
@@ -385,6 +435,8 @@ ledgerTitle:"சித்ரகுப்தனின் கணக்கு",
 original:"மூலம்",sent:"பேச்சாளருக்கு அனுப்பியது",heard:"சாரஸ் எழுதியது",
 machineFlag:"இயந்திரக் கொடி",lostAt:"இழந்த இடம்",earCheck:"திட்ட காது சோதனை",notDone:"இன்னும் முடியவில்லை",
 flagNotProof:"கொடி சான்று அல்ல.",
+flagByPrism:"பிரிசம் கொடியிட்டது",flagByWordCheck:"சொல் சரிபார்ப்பு கொடியிட்டது",
+humanSoundedRight:"சரியாகக் கேட்டது",humanBugSpeaker:"ஒலிப்பானில் பிழை",humanBugListener:"கேட்பவரில் பிழை",humanBugTranslator:"மொழிபெயர்ப்பாளரில் பிழை",humanUnsure:"உறுதியில்லை",
 prismLabel:"தாத்தாச்சாரியார், கற்பனை எதிரி",
 prismFine:"“குறையற்றது, மகாராஜா!”",prismDoubt:"“ஹ்ம். எனக்கும் சந்தேகம்.”",
 prismLow:"சார்வம் பிரிசத்தின் உண்மையான குறைந்த மதிப்பெண்",
@@ -417,7 +469,7 @@ const RULING_EN={right:"It survived",lost:"Something was lost",unsure:"Not sure"
 
 let allTrials=[], currentId=null, lang="all", crossOn=true, uiLang="en-IN";
 let votes={}, details={}, revealedSet=new Set();
-const stageWrap=$("#stageWrap"), sectionsEl=$("#sections");
+const stageWrap=$("#stageWrap"), sectionsEl=$("#sections"), caseEl=$("#caseSlot");
 
 function t(key,vars){
   const d=I18N[uiLang]||I18N["en-IN"];
@@ -451,7 +503,15 @@ function matches(tr){
 function visibleTrials(){return allTrials.filter(matches)}
 function currentTrial(){return allTrials.find(x=>x.id===currentId)||null}
 function isRevealed(tr){return !!votes[tr.id]||revealedSet.has(tr.id)}
-function badgeHTML(flag){return `<span class="badge ${flag==="SUSPECT"?"suspect":"kept"}">${esc(flag||"KEPT")}</span>`}
+function badgeHTML(flag,who){return `<span class="badge ${flag==="SUSPECT"?"suspect":"kept"}"${who?` title="${esc(who)}"`:""}>${esc(flag||"KEPT")}</span>`}
+const HUMAN_KEYS={SOUNDED_RIGHT:"humanSoundedRight",BUG_SPEAKER:"humanBugSpeaker",BUG_LISTENER:"humanBugListener",BUG_TRANSLATOR:"humanBugTranslator",UNSURE:"humanUnsure"};
+function humanText(h){return h?(HUMAN_KEYS[h]?t(HUMAN_KEYS[h]):h):t("notDone")}
+function flagWho(tr){return tr.ruling==="SUSPECT"?(tr.lost_at?t("flagByWordCheck"):t("flagByPrism")):""}
+function cardFlagsHTML(tr){
+  if(!isRevealed(tr))return "";
+  const who=flagWho(tr);
+  return `${badgeHTML(tr.ruling,who)}${who?` <span class="flag-by">${esc(who)}</span>`:""}`;
+}
 
 /* ---------- Language / chrome ---------- */
 function applyChrome(){
@@ -519,8 +579,13 @@ function setPlaying(on){playing=on;applyStage()}
 let stepAudio=null, stepIdx=-1, mergedActive=false, runSeq=0, mergedSources=[], audioCtx=null, analyser=null, mouthBuf=null, listenTimer=null;
 const bufferCache=new Map();
 function notice(msg){$("#status").textContent=msg||""}
+function keepStageInView(){
+  const r=stageWrap.getBoundingClientRect();
+  if(r.top<0)window.scrollBy(0,r.top-8);
+  else if(r.bottom>window.innerHeight)window.scrollBy(0,Math.min(r.bottom-window.innerHeight+8,r.top-8));
+}
 function highlight(idx){
-  document.querySelectorAll("#sections .step").forEach(li=>{
+  document.querySelectorAll("#trialCard .step").forEach(li=>{
     const on=+li.dataset.s===idx;
     li.classList.toggle("active",on);
     const st=li.querySelector(".step-state");
@@ -567,6 +632,7 @@ function ensureAnalyser(){
 function playStep(i){
   stopPlayback();
   notice("");
+  keepStageInView();
   const tr=currentTrial(); if(!tr||!tr.steps[i])return;
   const s=tr.steps[i];
   const a=new Audio(s.audio);
@@ -607,6 +673,7 @@ async function playMerged(){
   const tr=currentTrial(); if(!tr||!tr.steps.length)return;
   stopPlayback();
   notice("");
+  keepStageInView();
   if(!ensureAnalyser()){notice(t("mergedFail"));return}
   try{
     if(audioCtx.state==="suspended")await audioCtx.resume();
@@ -757,15 +824,16 @@ if(cutToggle)cutToggle.addEventListener("click",()=>{
 function chipHTML(tr){
   const pair=oathPair(tr);
   const langTxt=pair?`${pair[0]} → ${pair[1]}`:tr.lang;
-  return `${esc(tr.id)} ${badgeHTML(tr.ruling)} <small>${esc(langTxt)}</small>${votes[tr.id]?" ✓":""}`;
+  return `${esc(tr.id)} ${isRevealed(tr)?badgeHTML(tr.ruling,flagWho(tr)):""} <small>${esc(langTxt)}</small>${votes[tr.id]?" ✓":""}`;
 }
 function ledgerHTML(tr){
   const steps=tr.steps.map(s=>`<p><b>${esc(s.label)}</b><br>${
     s.original?esc(t("original"))+": "+esc(s.original)+"<br>":""
   }${esc(t("sent"))}: <span dir="auto">${esc(s.sent)}</span><br>${esc(t("heard"))}: <span dir="auto">${esc(s.heard)}</span></p>`).join("");
   const lost=tr.ruling==="SUSPECT"&&tr.lost_at?` (${esc(t("lostAt"))}: ${esc(tr.lost_at)})`:"";
-  const flag=`<p>${esc(t("machineFlag"))}: <b>${esc(tr.ruling)}</b>${lost}. ${esc(t("flagNotProof"))}</p>`;
-  const ear=`<p>${esc(t("earCheck"))}: ${esc(tr.human||t("notDone"))}</p>`;
+  const who=flagWho(tr);
+  const flag=`<p>${esc(t("machineFlag"))}: <b>${esc(tr.ruling)}</b>${who?" — "+esc(who):""}${lost}. ${esc(t("flagNotProof"))}</p>`;
+  const ear=`<p>${esc(t("earCheck"))}: ${esc(humanText(tr.human))}</p>`;
   let prism;
   if(tr.prism!=null){
     const fine=Number(tr.prism)>=.5;
@@ -788,23 +856,25 @@ function cardHTML(tr){
   return `<article class="trial-card" id="trialCard">
     <div class="trial-head">
       <h3>${esc(tr.id)}</h3>
-      ${badgeHTML(tr.ruling)}
       <span class="badge">${esc(langTxt)}</span>
+      <span id="cardFlags">${cardFlagsHTML(tr)}</span>
     </div>
-    <p><b>${esc(t("crux"))}</b> ${esc(tr.crux||"")}</p>
-    <p class="hint">${esc(t("listenHint"))}</p>
-    <h4>${esc(t("stepsTitle"))}</h4>
     <div class="playbar">
-      <button type="button" id="playMerged" aria-pressed="false">▶ ${esc(t("playMerged"))}</button>
+      <button type="button" id="playMerged" class="play-btn" aria-pressed="false">▶ ${esc(t("playMerged"))}</button>
       <span class="np" id="np" aria-live="polite"></span>
     </div>
-    <ol class="steps">${steps}</ol>
     <h4>${esc(t("rulingTitle"))}</h4>
     <div class="row ruling">
       ${Object.keys(RULING_KEYS).map(k=>`<button type="button" data-v="${k}" aria-pressed="${v===k}">${esc(t(RULING_KEYS[k]))}</button>`).join("")}
     </div>
+    <p><b>${esc(t("crux"))}</b> ${esc(tr.crux||"")}</p>
     <div class="row"><button type="button" id="reveal" ${revealed?"hidden":""}>${esc(t("reveal"))}</button></div>
     <div id="ledgerWrap" ${revealed?"":"hidden"}>${revealed?ledgerHTML(tr):""}</div>
+    <details class="steps-box">
+      <summary>${esc(t("stepsTitle"))}</summary>
+      <p class="hint">${esc(t("listenHint"))}</p>
+      <ol class="steps">${steps}</ol>
+    </details>
   </article>`;
 }
 function updateTally(){
@@ -812,13 +882,28 @@ function updateTally(){
   const k=vis.filter(x=>votes[x.id]).length;
   $("#tally").textContent=t("tally",{k,n:vis.length});
 }
+function sectionCountsHTML(list){
+  const rev=list.filter(isRevealed);
+  if(!rev.length)return "";
+  const kept=rev.filter(x=>x.ruling==="KEPT").length;
+  return `<span class="badge kept">KEPT ${kept}</span><span class="badge suspect">SUSPECT ${rev.length-kept}</span>`;
+}
+function updateSectionCounts(){
+  document.querySelectorAll("#sections .sec").forEach(sec=>{
+    const list=visibleTrials().filter(x=>x.type===sec.dataset.type);
+    const el=sec.querySelector(".sec-flags");
+    if(el)el.innerHTML=sectionCountsHTML(list);
+  });
+}
 function renderSections(){
   const vis=visibleTrials();
   if(!allTrials.length){
+    if(caseEl)caseEl.innerHTML="";
     sectionsEl.innerHTML=`<p class="empty">${esc(t("emptyFile"))}</p>`;
     updateTally(); return;
   }
   if(!vis.length){
+    if(caseEl)caseEl.innerHTML="";
     sectionsEl.innerHTML=`<p class="empty">${esc(t("empty"))}</p>`;
     updateTally(); setBaseMode("idle"); return;
   }
@@ -827,23 +912,19 @@ function renderSections(){
   for(const [type,key] of SECTION_ORDER){
     const list=vis.filter(x=>x.type===type);
     if(!list.length)continue;
-    const kept=list.filter(x=>x.ruling==="KEPT").length;
-    const suspect=list.length-kept;
-    const active=list.some(x=>x.id===currentId);
     html+=`<section class="sec" data-type="${type}">
       <div class="sec-head">
         <h2>${esc(t(key))} <span class="count">${list.length}</span></h2>
-        <span class="badge kept">KEPT ${kept}</span>
-        <span class="badge suspect">SUSPECT ${suspect}</span>
+        <span class="sec-flags">${sectionCountsHTML(list)}</span>
       </div>
       <div class="chips">
         ${list.map(x=>`<button type="button" class="trial-chip" data-trial="${esc(x.id)}" aria-pressed="${x.id===currentId}">${chipHTML(x)}</button>`).join("")}
       </div>
-      ${active?cardHTML(currentTrial()):""}
     </section>`;
   }
   sectionsEl.innerHTML=html;
   const tr=currentTrial();
+  if(caseEl)caseEl.innerHTML=tr?cardHTML(tr):"";
   if(tr){
     const rev=isRevealed(tr);
     baseMode=votes[tr.id]?"ruled":(rev?"reveal":"idle");
@@ -859,10 +940,12 @@ function updateChip(tr){
 }
 function updateCardForRuling(tr){
   const v=votes[tr.id];
-  document.querySelectorAll("#sections .ruling button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
-  const wrap=$("#ledgerWrap"), rev=$("#reveal");
+  document.querySelectorAll("#trialCard .ruling button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
+  const wrap=$("#ledgerWrap"), rev=$("#reveal"), cf=$("#cardFlags");
   if(rev)rev.hidden=true;
   if(wrap){wrap.hidden=false;wrap.innerHTML=ledgerHTML(tr)}
+  if(cf)cf.innerHTML=cardFlagsHTML(tr);
+  updateSectionCounts();
 }
 
 /* ---------- Actions ---------- */
@@ -871,15 +954,17 @@ function selectTrial(id){
   stopPlayback(); notice("");
   currentId=id;
   renderSections();
-  const card=document.getElementById("trialCard");
-  if(card&&card.scrollIntoView)card.scrollIntoView({behavior:"smooth",block:"nearest"});
+  const st=stageWrap.getBoundingClientRect().top+window.pageYOffset-8;
+  if(window.scrollY>st+4)window.scrollTo({top:st,behavior:"smooth"});
 }
 function revealLedger(){
   const tr=currentTrial(); if(!tr)return;
   revealedSet.add(tr.id);
-  const wrap=$("#ledgerWrap"), rev=$("#reveal");
+  const wrap=$("#ledgerWrap"), rev=$("#reveal"), cf=$("#cardFlags");
   if(rev)rev.hidden=true;
   if(wrap){wrap.hidden=false;wrap.innerHTML=ledgerHTML(tr)}
+  if(cf)cf.innerHTML=cardFlagsHTML(tr);
+  updateChip(tr); updateSectionCounts();
   if(!votes[tr.id])setBaseMode("reveal");
 }
 function castRuling(v){
@@ -926,7 +1011,7 @@ function exportRulings(){
 }
 
 /* ---------- Events ---------- */
-sectionsEl.addEventListener("click",e=>{
+function onTrialClick(e){
   const btn=e.target.closest("button"); if(!btn)return;
   if(btn.dataset.trial){selectTrial(btn.dataset.trial);return}
   if(btn.classList.contains("step-play")){playStep(+btn.dataset.s);return}
@@ -937,7 +1022,9 @@ sectionsEl.addEventListener("click",e=>{
   }
   if(btn.dataset.v){castRuling(btn.dataset.v);return}
   if(btn.id==="reveal"){revealLedger();return}
-});
+}
+caseEl.addEventListener("click",onTrialClick);
+sectionsEl.addEventListener("click",onTrialClick);
 $("#langSel").addEventListener("change",e=>{
   lang=e.target.value;
   uiLang=lang==="all"?"en-IN":(I18N[lang]?lang:"en-IN");
