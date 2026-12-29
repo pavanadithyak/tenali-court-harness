@@ -4,7 +4,7 @@
 
 **Live demo: https://pavanadithyak.github.io/tenali-court-harness/** (replays recorded trials; no API key needed; the web app calls no Sarvam API)
 
-![Court app screen capture from before the toon-blob stage update](docs/court-app.png)
+![Tenali Raman's Court toon-blob darbar stage](docs/court%20new.png)
 
 ## Overview
 
